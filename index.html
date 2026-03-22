@@ -1,0 +1,831 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BS/MBA Toolkit | Penn State</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --navy:#041E42;--navy-l:#1E407C;--navy-d:#021029;
+  --wh:#fff;--g50:#F7F8FA;--g100:#ECEEF2;--g200:#D8DBE3;--g300:#C0C4CF;--g500:#5F6578;--g700:#2D3142;
+  --gold:#C9A227;--gold-l:#E8C84A;--gold-d:#A88520;
+  --blue:#2563EB;--green:#059669;--red:#DC2626;--orange:#D97706;--purple:#7C3AED;--teal:#0F766E;
+  --sh-s:0 1px 3px rgba(4,30,66,.08);--sh-m:0 4px 16px rgba(4,30,66,.10);--sh-l:0 12px 32px rgba(4,30,66,.14);
+  --r:6px;--rs:4px;--rl:8px;
+  --tr:all .25s ease;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--g50);color:var(--g700);line-height:1.6;min-height:100vh;-webkit-font-smoothing:antialiased}
+
+/* HEADER */
+.hdr{background:var(--navy);color:var(--wh);position:sticky;top:0;z-index:100;box-shadow:var(--sh-l)}
+.hdr-top{display:flex;align-items:center;justify-content:space-between;padding:8px 28px;border-bottom:1px solid rgba(255,255,255,.08);font-size:.65rem;letter-spacing:1.2px;text-transform:uppercase;font-weight:500}
+.hdr-top .cols{display:flex;align-items:center;gap:16px}
+.hdr-top .div{width:1px;height:10px;background:rgba(255,255,255,.25)}
+.hdr-m{padding:14px 28px;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px}
+.hdr-tg{display:flex;align-items:center;gap:14px}
+.shield{width:38px;height:38px;background:rgba(255,255,255,.1);border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:900;letter-spacing:1px;border:1.5px solid rgba(255,255,255,.15);flex-shrink:0}
+.hdr-t{font-size:1.2rem;font-weight:800;letter-spacing:-.03em}
+.hdr-s{font-size:.72rem;opacity:.65;font-weight:500;letter-spacing:.3px}
+.hdr-chips{display:flex;gap:10px;flex-wrap:wrap}
+.chip{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);padding:4px 12px;border-radius:3px;font-size:.68rem;font-weight:500;letter-spacing:.2px}
+
+/* NAV */
+.nav{background:var(--wh);border-bottom:2px solid var(--g200);padding:0 20px;overflow-x:auto;-webkit-overflow-scrolling:touch}
+.nav-in{display:flex;gap:0;max-width:1320px;margin:0 auto}
+.nt{padding:13px 18px;font-size:.75rem;font-weight:600;color:var(--g500);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:var(--tr);white-space:nowrap;text-transform:uppercase;letter-spacing:.5px;margin-bottom:-2px}
+.nt:hover{color:var(--navy)}
+.nt.on{color:var(--navy);border-bottom-color:var(--gold)}
+
+/* MAIN */
+.mn{max-width:1320px;margin:0 auto;padding:28px}
+.sec{display:none;animation:fi .35s ease}.sec.on{display:block}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* HERO BANNERS */
+.hero{padding:32px;border-radius:var(--r);margin-bottom:24px;position:relative;overflow:hidden;color:var(--wh)}
+.hero-navy{background:linear-gradient(135deg,var(--navy) 0%,var(--navy-l) 100%)}
+.hero-pattern{position:absolute;top:0;right:0;width:40%;height:100%;opacity:.06;background:repeating-linear-gradient(45deg,transparent,transparent 20px,rgba(255,255,255,1) 20px,rgba(255,255,255,1) 21px)}
+.hero h2{font-size:1.4rem;font-weight:800;letter-spacing:-.02em;margin-bottom:4px;position:relative;z-index:1}
+.hero p{font-size:.85rem;opacity:.75;max-width:600px;position:relative;z-index:1}
+.hero-img{position:absolute;right:28px;top:50%;transform:translateY(-50%);width:120px;height:80px;border-radius:var(--rs);overflow:hidden;opacity:.4;z-index:0}
+
+/* CARDS */
+.cd{background:var(--wh);border-radius:var(--r);box-shadow:var(--sh-s);border:1px solid var(--g200);transition:var(--tr);overflow:hidden}
+.cd:hover{box-shadow:var(--sh-m)}
+.cd-h{padding:14px 18px;border-bottom:1px solid var(--g100);font-weight:700;color:var(--navy);display:flex;align-items:center;gap:8px;font-size:.82rem;text-transform:uppercase;letter-spacing:.4px}
+.cd-b{padding:18px}
+
+/* GRID */
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.g3{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:16px}
+@media(max-width:768px){.g2,.g3{grid-template-columns:1fr}}
+
+/* BADGE */
+.bg{display:inline-flex;padding:3px 8px;border-radius:3px;font-size:.65rem;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.bg-b{background:#DBEAFE;color:#1E40AF}.bg-g{background:#D1FAE5;color:#065F46}.bg-y{background:#FEF3C7;color:#92400E}.bg-p{background:#EDE9FE;color:#5B21B6}.bg-r{background:#FEE2E2;color:#991B1B}
+
+/* BUTTONS */
+.btn{padding:9px 18px;border-radius:var(--rs);border:none;font-size:.78rem;font-weight:600;cursor:pointer;transition:var(--tr);display:inline-flex;align-items:center;gap:6px;letter-spacing:.2px;font-family:inherit}
+.btn-p{background:var(--navy);color:var(--wh)}.btn-p:hover{background:var(--navy-l)}
+.btn-s{background:var(--g100);color:var(--navy);border:1px solid var(--g300)}.btn-s:hover{background:var(--g200)}
+.btn-g{background:var(--gold);color:var(--navy)}.btn-g:hover{background:var(--gold-l)}
+.btn-sm{padding:5px 12px;font-size:.72rem}
+
+/* FORMS */
+.fg{margin-bottom:14px}
+.fg label{display:block;font-weight:700;color:var(--navy);font-size:.78rem;margin-bottom:5px;text-transform:uppercase;letter-spacing:.3px}
+.fg input,.fg textarea,.fg select{width:100%;padding:9px 12px;border:1.5px solid var(--g200);border-radius:var(--rs);font-size:.84rem;outline:none;transition:var(--tr);font-family:'Inter',system-ui,sans-serif;color:var(--g700)}
+.fg input:focus,.fg textarea:focus,.fg select:focus{border-color:var(--navy);box-shadow:0 0 0 3px rgba(4,30,66,.08)}
+.fg textarea{resize:vertical;min-height:72px}
+.fg .hint{font-size:.7rem;color:var(--g500);margin-top:3px;font-weight:400}
+
+/* INNER TABS */
+.itabs{display:flex;gap:4px;margin-bottom:16px;flex-wrap:wrap}
+.itab{padding:6px 14px;border-radius:3px;border:1.5px solid var(--g300);background:var(--wh);font-size:.72rem;font-weight:600;color:var(--g500);cursor:pointer;transition:var(--tr);text-transform:uppercase;letter-spacing:.3px;font-family:inherit}
+.itab:hover,.itab.on{background:var(--navy);color:var(--wh);border-color:var(--navy)}
+
+/* STARR */
+.starr-step{padding:16px;background:var(--g50);border-radius:var(--rs);margin-bottom:10px;border-left:3px solid var(--navy)}
+.starr-step .sl{font-weight:800;color:var(--navy);font-size:.82rem;margin-bottom:4px;display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.5px}
+.starr-step .sp{font-size:.76rem;color:var(--g500);margin-bottom:6px}
+
+/* SWOT */
+.swot-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;border-radius:var(--r);overflow:hidden}
+.swot-q{padding:18px;min-height:170px}
+.swot-q h3{font-size:.8rem;margin-bottom:8px;font-weight:800;text-transform:uppercase;letter-spacing:.5px}
+.swot-q textarea{width:100%;min-height:100px;border:1px solid rgba(0,0,0,.1);border-radius:var(--rs);padding:8px;font-size:.8rem;background:rgba(255,255,255,.7);resize:vertical;font-family:inherit}
+.swot-q.s{background:#D1FAE5;color:#065F46}.swot-q.w{background:#FEE2E2;color:#991B1B}
+.swot-q.o{background:#DBEAFE;color:#1E40AF}.swot-q.t{background:#FEF3C7;color:#92400E}
+
+/* PORTER */
+.porter-forces{display:grid;grid-template-columns:1fr 1fr 1fr;gap:14px;width:100%}
+.porter-force{padding:14px;border-radius:var(--rs);border:1.5px solid var(--g200);background:var(--wh)}
+.porter-force h4{font-size:.75rem;color:var(--navy);margin-bottom:6px;font-weight:800;text-transform:uppercase;letter-spacing:.3px}
+.porter-force select,.porter-force textarea{width:100%;font-family:inherit}
+.porter-force textarea{min-height:55px;border:1px solid var(--g300);border-radius:var(--rs);padding:6px;font-size:.76rem;resize:vertical;margin-top:4px}
+.porter-force select{margin-bottom:4px;padding:4px;border-radius:var(--rs);border:1px solid var(--g300);font-size:.76rem}
+
+/* FILE UPLOAD */
+.upload-zone{border:2px dashed var(--g300);border-radius:var(--r);padding:32px;text-align:center;transition:var(--tr);cursor:pointer;background:var(--wh);margin-bottom:16px}
+.upload-zone:hover,.upload-zone.drag{border-color:var(--navy);background:rgba(4,30,66,.02)}
+.upload-zone .uz-icon{width:48px;height:48px;margin:0 auto 12px;background:var(--g100);border-radius:var(--rs);display:flex;align-items:center;justify-content:center}
+.upload-zone .uz-icon svg{width:24px;height:24px;stroke:var(--g500)}
+.upload-zone .uz-title{font-weight:700;color:var(--navy);font-size:.88rem;margin-bottom:2px}
+.upload-zone .uz-sub{font-size:.75rem;color:var(--g500)}
+.upload-zone input{display:none}
+
+/* FINANCE CALC */
+.calc-result{background:var(--navy);color:var(--wh);border-radius:var(--r);padding:28px;text-align:center;margin-top:16px}
+.calc-result .big{font-size:2.4rem;font-weight:900;line-height:1;font-variant-numeric:tabular-nums}
+.calc-result .lbl{font-size:.7rem;opacity:.6;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:600}
+
+/* LEADERSHIP QUIZ */
+.quiz-q{padding:18px;background:var(--wh);border-radius:var(--r);border:1.5px solid var(--g200);margin-bottom:10px}
+.quiz-q .qq{font-weight:700;color:var(--navy);font-size:.88rem;margin-bottom:12px}
+.quiz-opts{display:flex;flex-direction:column;gap:5px}
+.quiz-opt{padding:10px 14px;border:1.5px solid var(--g200);border-radius:var(--rs);cursor:pointer;font-size:.82rem;transition:var(--tr)}
+.quiz-opt:hover{border-color:var(--navy);background:var(--g50)}
+.quiz-opt.sel{background:var(--navy);color:var(--wh);border-color:var(--navy)}
+
+/* PITCH TIMER */
+.timer-display{font-size:4.5rem;font-weight:900;color:var(--navy);text-align:center;font-variant-numeric:tabular-nums;line-height:1;margin:20px 0;letter-spacing:-.02em}
+.timer-display.warn{color:var(--orange)}.timer-display.danger{color:var(--red)}
+.timer-controls{display:flex;justify-content:center;gap:10px;margin-bottom:16px}
+
+/* BMC */
+.bmc-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr 2fr;grid-template-rows:auto auto;gap:1px;background:var(--g200);border-radius:var(--r);overflow:hidden}
+.bmc-cell{background:var(--wh);padding:12px}
+.bmc-cell h4{font-size:.68rem;color:var(--navy);text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px;font-weight:800}
+.bmc-cell textarea{width:100%;min-height:65px;border:1px solid var(--g200);border-radius:var(--rs);padding:6px;font-size:.76rem;resize:vertical;font-family:inherit}
+.bmc-cell.span2{grid-row:span 2}
+@media(max-width:900px){.bmc-grid{grid-template-columns:1fr 1fr}.bmc-cell.span2{grid-row:auto}}
+
+/* CAREER */
+.career-node{padding:14px 16px;border-radius:var(--rs);border:1.5px solid var(--g200);background:var(--wh);cursor:pointer;transition:var(--tr);margin-bottom:8px}
+.career-node:hover{border-color:var(--navy);box-shadow:var(--sh-s)}
+.career-node .cn-t{font-weight:800;color:var(--navy);font-size:.88rem}
+.career-node .cn-d{font-size:.78rem;color:var(--g500);margin-top:2px}
+.career-node .cn-roles{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+.career-node .cn-roles span{padding:2px 7px;border-radius:3px;font-size:.65rem;font-weight:600;background:var(--g100);color:var(--g700)}
+
+/* GRADE CALC */
+.grade-calc{display:grid;grid-template-columns:1fr 260px;gap:24px}
+@media(max-width:768px){.grade-calc{grid-template-columns:1fr}}
+.grade-ig{margin-bottom:16px}
+.grade-ig label{display:flex;justify-content:space-between;font-weight:700;color:var(--navy);font-size:.8rem;margin-bottom:5px}
+.grade-ig label .wt{font-weight:500;color:var(--g500);font-size:.72rem;text-transform:none;letter-spacing:0}
+.grade-sr{display:flex;align-items:center;gap:10px}
+.grade-sl{flex:1;-webkit-appearance:none;appearance:none;height:6px;border-radius:3px;background:var(--g200);outline:none}
+.grade-sl::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;border-radius:3px;background:var(--navy);cursor:pointer;border:2px solid var(--wh);box-shadow:var(--sh-s)}
+.grade-v{font-size:.88rem;font-weight:800;color:var(--navy);min-width:38px;text-align:right;font-variant-numeric:tabular-nums}
+.grade-res{background:var(--navy);color:var(--wh);border-radius:var(--r);padding:28px;text-align:center;position:sticky;top:120px}
+.grade-res .gr-l{font-size:.68rem;opacity:.6;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;font-weight:600}
+.grade-res .gr-g{font-size:3rem;font-weight:900;line-height:1;margin-bottom:2px}
+.grade-res .gr-p{font-size:1.1rem;opacity:.85;margin-bottom:18px;font-weight:500;font-variant-numeric:tabular-nums}
+.gr-bd{text-align:left;border-top:1px solid rgba(255,255,255,.15);padding-top:14px}
+.gr-bd-r{display:flex;justify-content:space-between;padding:3px 0;font-size:.72rem;opacity:.75}
+
+/* TA */
+.ta-cd{background:var(--wh);border-radius:var(--r);border:1.5px solid var(--g200);padding:18px;transition:var(--tr)}
+.ta-cd:hover{box-shadow:var(--sh-m);border-color:var(--navy)}
+.ta-av{width:44px;height:44px;border-radius:4px;background:var(--navy);color:var(--wh);display:flex;align-items:center;justify-content:center;font-size:.85rem;font-weight:800;margin-bottom:10px;letter-spacing:.5px}
+.ta-n{font-weight:800;color:var(--navy);font-size:.9rem;margin-bottom:2px}
+.ta-e{display:inline-flex;align-items:center;gap:4px;font-size:.75rem;color:var(--navy-l);text-decoration:none;padding:4px 10px;background:var(--g50);border-radius:var(--rs);transition:var(--tr);font-weight:500}
+.ta-e:hover{background:var(--navy);color:var(--wh)}
+.dt{padding:2px 6px;border-radius:3px;font-size:.65rem;font-weight:600;background:var(--g100);color:var(--g700);display:inline-block;margin:1px}
+
+/* INSTRUCTOR */
+.inst{border-top:3px solid var(--navy)}
+
+/* SECTION LABEL */
+.sec-label{font-size:.68rem;font-weight:700;color:var(--g500);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+
+/* FOOTER */
+.ft{text-align:center;padding:28px 24px;color:var(--g500);font-size:.7rem;border-top:2px solid var(--g200);margin-top:40px;letter-spacing:.2px}
+.ft b{color:var(--navy);font-weight:800}
+
+/* PHOTO PANELS */
+.photo-panel{width:100%;height:140px;border-radius:var(--r);overflow:hidden;margin-bottom:20px;position:relative;background:linear-gradient(135deg,var(--navy-d),var(--navy-l));display:flex;align-items:flex-end}
+.photo-panel img{width:100%;height:100%;object-fit:cover;opacity:.35;position:absolute;top:0;left:0}
+.photo-panel .photo-overlay{position:relative;z-index:1;padding:16px 20px;color:var(--wh)}
+.photo-panel .photo-overlay h3{font-size:1rem;font-weight:800;letter-spacing:-.01em}
+.photo-panel .photo-overlay p{font-size:.72rem;opacity:.7}
+
+@media(max-width:768px){
+  .hdr-m{flex-direction:column;align-items:flex-start}
+  .hdr-chips{flex-direction:column;gap:4px}
+  .hdr-top{flex-direction:column;gap:3px;text-align:center}
+  .hdr-top .cols{flex-direction:column;gap:2px}
+  .hdr-top .div{width:40px;height:1px}
+  .mn{padding:16px}
+  .swot-grid{grid-template-columns:1fr}
+  .porter-forces{grid-template-columns:1fr}
+}
+@media print{.nav,.hdr,.btn,.timer-controls,.upload-zone{display:none!important}.sec{display:block!important}body{background:#fff}}
+</style>
+</head>
+<body>
+
+<header class="hdr">
+  <div class="hdr-top">
+    <div class="cols">
+      <span>Smeal College of Business</span>
+      <span class="div"></span>
+      <span>Eberly College of Science</span>
+    </div>
+    <span style="opacity:.5">Penn State University</span>
+  </div>
+  <div class="hdr-m">
+    <div class="hdr-tg">
+      <div class="shield">PSU</div>
+      <div>
+        <div class="hdr-t">BS/MBA Toolkit</div>
+        <div class="hdr-s">SC 306W Program Seminar &middot; Spring 2026</div>
+      </div>
+    </div>
+    <div class="hdr-chips">
+      <div class="chip">Tue &amp; Thu, 4:30 &ndash; 6:30 PM</div>
+      <div class="chip">014 Huck Life Sciences Bldg</div>
+    </div>
+  </div>
+</header>
+
+<nav class="nav">
+  <div class="nav-in">
+    <button class="nt on" data-t="starr">STARR Builder</button>
+    <button class="nt" data-t="case">Case Frameworks</button>
+    <button class="nt" data-t="finance">Finance Calc</button>
+    <button class="nt" data-t="leadership">Leadership Quiz</button>
+    <button class="nt" data-t="pitch">Pitch Timer</button>
+    <button class="nt" data-t="bmc">Business Model Canvas</button>
+    <button class="nt" data-t="career">Career Explorer</button>
+    <button class="nt" data-t="grades">Grade Calc</button>
+    <button class="nt" data-t="team">Team &amp; TAs</button>
+  </div>
+</nav>
+
+<main class="mn">
+
+<!-- ═══ STARR ═══ -->
+<div class="sec on" id="t-starr">
+  <div class="photo-panel">
+    <img src="https://images.unsplash.com/photo-1521737711867-e3b97375f902?w=1200&q=80" alt="">
+    <div class="photo-overlay">
+      <h3>STARR Interview Response Builder</h3>
+      <p>Structure behavioral interview answers using the Situation-Task-Action-Result-Reflection framework</p>
+    </div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="fg"><label>Interview Question</label><input type="text" id="starr-q" placeholder="e.g., Tell me about a time you led a team through a challenge..."></div>
+      <div class="starr-step">
+        <div class="sl">S &mdash; Situation <span class="bg bg-b" style="margin-left:8px">Set the scene</span></div>
+        <div class="sp">Describe the context. When, where, and what was the challenge or opportunity?</div>
+        <textarea id="starr-s" placeholder="In my sophomore year at Penn State, our BS/MBA team was tasked with..." rows="3"></textarea>
+      </div>
+      <div class="starr-step" style="border-left-color:var(--blue)">
+        <div class="sl">T &mdash; Task <span class="bg bg-p" style="margin-left:8px">Your responsibility</span></div>
+        <div class="sp">What was your specific role? What were you expected to deliver?</div>
+        <textarea id="starr-t" placeholder="As the team lead, I was responsible for..." rows="3"></textarea>
+      </div>
+      <div class="starr-step" style="border-left-color:var(--green)">
+        <div class="sl">A &mdash; Action <span class="bg bg-g" style="margin-left:8px">What you did</span></div>
+        <div class="sp">What specific steps did YOU take? Focus on individual contributions.</div>
+        <textarea id="starr-a" placeholder="I organized daily standups, delegated tasks based on strengths..." rows="3"></textarea>
+      </div>
+      <div class="starr-step" style="border-left-color:var(--gold)">
+        <div class="sl">R &mdash; Result <span class="bg bg-y" style="margin-left:8px">The outcome</span></div>
+        <div class="sp">What happened? Quantify with numbers, percentages, dollar amounts.</div>
+        <textarea id="starr-r" placeholder="Our team delivered the presentation 2 days early and received..." rows="3"></textarea>
+      </div>
+      <div class="starr-step" style="border-left-color:var(--purple)">
+        <div class="sl">R &mdash; Reflection <span class="bg bg-p" style="margin-left:8px">What you learned</span></div>
+        <div class="sp">What did you learn? How did this shape your approach going forward?</div>
+        <textarea id="starr-rf" placeholder="This experience taught me the importance of clear communication..." rows="3"></textarea>
+      </div>
+      <div style="display:flex;gap:8px;margin-top:10px">
+        <button class="btn btn-p" onclick="generateSTARR()">Generate Full Response</button>
+        <button class="btn btn-s" onclick="clearSTARR()">Clear</button>
+        <button class="btn btn-s" onclick="copySTARR()">Copy to Clipboard</button>
+      </div>
+    </div>
+    <div>
+      <div class="cd">
+        <div class="cd-h">Generated Response Preview</div>
+        <div class="cd-b" id="starr-output" style="font-size:.84rem;line-height:1.7;white-space:pre-wrap;color:var(--g700);min-height:280px">
+          <span style="color:var(--g500);font-style:italic">Fill in the STARR steps and click "Generate Full Response" to see your polished answer here.</span>
+        </div>
+      </div>
+      <div class="cd" style="margin-top:14px">
+        <div class="cd-h">Interview Preparation Tips</div>
+        <div class="cd-b" style="font-size:.78rem;color:var(--g500)">
+          <ul style="padding-left:16px;display:flex;flex-direction:column;gap:5px">
+            <li>Keep responses to <b>2&ndash;3 minutes</b> when speaking</li>
+            <li>Use <b>&ldquo;I&rdquo;</b> not &ldquo;we&rdquo; &mdash; interviewers want YOUR contributions</li>
+            <li>Quantify results wherever possible</li>
+            <li>Prepare <b>6&ndash;8 STARR stories</b> covering different competencies</li>
+            <li>Match stories to the job description&rsquo;s key requirements</li>
+            <li>Practice with a TA &mdash; they are here to help</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ CASE FRAMEWORKS ═══ -->
+<div class="sec" id="t-case">
+  <div class="photo-panel">
+    <img src="https://images.unsplash.com/photo-1454165804606-c3d57bc86b40?w=1200&q=80" alt="">
+    <div class="photo-overlay">
+      <h3>Case Analysis Frameworks</h3>
+      <p>Interactive strategy tools for FluMist, Ferrero, Winfield, and beyond</p>
+    </div>
+  </div>
+
+  <!-- FILE UPLOAD -->
+  <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
+    <div class="uz-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="square" stroke-linejoin="miter" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg></div>
+    <div class="uz-title">Upload a case document to auto-populate frameworks</div>
+    <div class="uz-sub">Drop a .txt or .pdf file here, or click to browse. The text will be analyzed and key insights extracted into the framework below.</div>
+    <input type="file" id="file-input" accept=".txt,.pdf,.doc,.docx,.md" onchange="handleFileUpload(event)">
+  </div>
+  <div id="upload-status" style="display:none;padding:12px 16px;background:var(--g100);border-radius:var(--rs);margin-bottom:16px;font-size:.82rem;color:var(--g700)"></div>
+
+  <div class="itabs" id="case-tabs">
+    <button class="itab on" data-ct="swot">SWOT Analysis</button>
+    <button class="itab" data-ct="porter">Porter's Five Forces</button>
+    <button class="itab" data-ct="4p">Marketing 4P's</button>
+  </div>
+
+  <div id="ct-swot">
+    <div class="fg"><label>Company / Case</label><input type="text" id="swot-company" placeholder="e.g., Ferrero, FluMist, Winfield..."></div>
+    <div class="swot-grid">
+      <div class="swot-q s"><h3>Strengths</h3><textarea id="swot-s" placeholder="Internal positive factors..."></textarea></div>
+      <div class="swot-q w"><h3>Weaknesses</h3><textarea id="swot-w" placeholder="Internal negative factors..."></textarea></div>
+      <div class="swot-q o"><h3>Opportunities</h3><textarea id="swot-o" placeholder="External positive factors..."></textarea></div>
+      <div class="swot-q t"><h3>Threats</h3><textarea id="swot-t" placeholder="External negative factors..."></textarea></div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button class="btn btn-p" onclick="exportSWOT()">Export as Text</button>
+      <button class="btn btn-s" onclick="clearFramework('swot')">Clear</button>
+    </div>
+  </div>
+
+  <div id="ct-porter" style="display:none">
+    <div class="fg"><label>Industry / Company</label><input type="text" id="porter-company" placeholder="e.g., Pharmaceutical industry (FluMist)..."></div>
+    <div class="porter-forces" style="margin-bottom:14px">
+      <div></div>
+      <div class="porter-force" style="border-top:3px solid var(--red)">
+        <h4>Threat of New Entrants</h4>
+        <select id="pf-new"><option>Low</option><option>Medium</option><option selected>High</option></select>
+        <textarea placeholder="Barriers to entry, capital requirements..." id="pf-new-t"></textarea>
+      </div>
+      <div></div>
+    </div>
+    <div class="porter-forces">
+      <div class="porter-force" style="border-left:3px solid var(--blue)">
+        <h4>Supplier Power</h4>
+        <select id="pf-sup"><option>Low</option><option selected>Medium</option><option>High</option></select>
+        <textarea placeholder="Number of suppliers, switching costs..." id="pf-sup-t"></textarea>
+      </div>
+      <div class="porter-force" style="border:2px solid var(--navy)">
+        <h4>Competitive Rivalry</h4>
+        <select id="pf-riv"><option>Low</option><option>Medium</option><option selected>High</option></select>
+        <textarea placeholder="Number of competitors, industry growth..." id="pf-riv-t"></textarea>
+      </div>
+      <div class="porter-force" style="border-right:3px solid var(--green)">
+        <h4>Buyer Power</h4>
+        <select id="pf-buy"><option>Low</option><option selected>Medium</option><option>High</option></select>
+        <textarea placeholder="Number of buyers, price sensitivity..." id="pf-buy-t"></textarea>
+      </div>
+    </div>
+    <div class="porter-forces" style="margin-top:14px">
+      <div></div>
+      <div class="porter-force" style="border-bottom:3px solid var(--orange)">
+        <h4>Threat of Substitutes</h4>
+        <select id="pf-sub"><option>Low</option><option selected>Medium</option><option>High</option></select>
+        <textarea placeholder="Availability of alternatives..." id="pf-sub-t"></textarea>
+      </div>
+      <div></div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button class="btn btn-p" onclick="exportPorter()">Export as Text</button>
+      <button class="btn btn-s" onclick="clearFramework('porter')">Clear</button>
+    </div>
+  </div>
+
+  <div id="ct-4p" style="display:none">
+    <div class="fg"><label>Product / Brand</label><input type="text" id="mix-company" placeholder="e.g., FluMist nasal spray vaccine..."></div>
+    <div class="g2">
+      <div class="cd" style="border-top:3px solid var(--navy)"><div class="cd-h">Product</div><div class="cd-b"><textarea placeholder="Features, quality, design, packaging..." rows="4" id="mix-product"></textarea></div></div>
+      <div class="cd" style="border-top:3px solid var(--green)"><div class="cd-h">Price</div><div class="cd-b"><textarea placeholder="Pricing strategy, perceived value..." rows="4" id="mix-price"></textarea></div></div>
+      <div class="cd" style="border-top:3px solid var(--blue)"><div class="cd-h">Place</div><div class="cd-b"><textarea placeholder="Distribution channels, logistics..." rows="4" id="mix-place"></textarea></div></div>
+      <div class="cd" style="border-top:3px solid var(--orange)"><div class="cd-h">Promotion</div><div class="cd-b"><textarea placeholder="Advertising, PR, social media..." rows="4" id="mix-promo"></textarea></div></div>
+    </div>
+    <div style="margin-top:10px;display:flex;gap:8px">
+      <button class="btn btn-p" onclick="exportMix()">Export as Text</button>
+      <button class="btn btn-s" onclick="clearFramework('4p')">Clear</button>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ FINANCE ═══ -->
+<div class="sec" id="t-finance">
+  <div class="photo-panel">
+    <img src="https://images.unsplash.com/photo-1611974789855-9c2a0a7236a3?w=1200&q=80" alt="">
+    <div class="photo-overlay">
+      <h3>Financial Calculator Suite</h3>
+      <p>NPV, IRR, TVM, and ratio calculators for your Finance module</p>
+    </div>
+  </div>
+  <div class="itabs" id="fin-tabs">
+    <button class="itab on" data-ft="npv">NPV Calculator</button>
+    <button class="itab" data-ft="tvm">Time Value of Money</button>
+    <button class="itab" data-ft="ratios">Financial Ratios</button>
+  </div>
+  <div id="ft-npv">
+    <div class="g2">
+      <div class="cd"><div class="cd-h">Net Present Value</div><div class="cd-b">
+        <div class="fg"><label>Initial Investment ($)</label><input type="number" id="npv-invest" value="100000"></div>
+        <div class="fg"><label>Discount Rate (%)</label><input type="number" id="npv-rate" value="10" step="0.5"></div>
+        <div class="fg"><label>Cash Flows (comma-separated, per year)</label><input type="text" id="npv-flows" value="30000, 35000, 40000, 45000, 50000"><div class="hint">Enter expected cash flows for each year separated by commas</div></div>
+        <button class="btn btn-p" onclick="calcNPV()">Calculate NPV</button>
+      </div></div>
+      <div><div class="calc-result" id="npv-result">
+        <div class="lbl">Net Present Value</div>
+        <div class="big" id="npv-val">$0.00</div>
+        <div style="margin-top:8px;font-size:.8rem;opacity:.8" id="npv-verdict"></div>
+        <div id="npv-breakdown" style="text-align:left;margin-top:18px;border-top:1px solid rgba(255,255,255,.12);padding-top:14px;font-size:.72rem;opacity:.7;white-space:pre-line;font-variant-numeric:tabular-nums"></div>
+      </div></div>
+    </div>
+  </div>
+  <div id="ft-tvm" style="display:none">
+    <div class="g2">
+      <div class="cd"><div class="cd-h">Time Value of Money</div><div class="cd-b">
+        <div class="fg"><label>Present Value ($)</label><input type="number" id="tvm-pv" value="10000"></div>
+        <div class="fg"><label>Annual Interest Rate (%)</label><input type="number" id="tvm-rate" value="8" step="0.1"></div>
+        <div class="fg"><label>Number of Years</label><input type="number" id="tvm-n" value="5"></div>
+        <div class="fg"><label>Compounding</label><select id="tvm-comp"><option value="1">Annual</option><option value="2">Semi-Annual</option><option value="4">Quarterly</option><option value="12">Monthly</option></select></div>
+        <button class="btn btn-p" onclick="calcTVM()">Calculate Future Value</button>
+      </div></div>
+      <div><div class="calc-result">
+        <div class="lbl">Future Value</div>
+        <div class="big" id="tvm-fv">$0.00</div>
+        <div style="margin-top:8px;font-size:.8rem;opacity:.8" id="tvm-growth"></div>
+      </div></div>
+    </div>
+  </div>
+  <div id="ft-ratios" style="display:none">
+    <div class="g3">
+      <div class="cd"><div class="cd-h">Profitability</div><div class="cd-b">
+        <div class="fg"><label>Revenue</label><input type="number" id="r-rev" placeholder="1000000"></div>
+        <div class="fg"><label>Net Income</label><input type="number" id="r-ni" placeholder="150000"></div>
+        <div class="fg"><label>Total Assets</label><input type="number" id="r-ta" placeholder="500000"></div>
+        <div class="fg"><label>Shareholder Equity</label><input type="number" id="r-eq" placeholder="300000"></div>
+        <button class="btn btn-p btn-sm" onclick="calcRatios()">Calculate</button>
+        <div id="ratio-results" style="margin-top:10px;font-size:.82rem"></div>
+      </div></div>
+      <div class="cd"><div class="cd-h">Liquidity</div><div class="cd-b">
+        <div class="fg"><label>Current Assets</label><input type="number" id="r-ca" placeholder="200000"></div>
+        <div class="fg"><label>Current Liabilities</label><input type="number" id="r-cl" placeholder="100000"></div>
+        <div class="fg"><label>Inventory</label><input type="number" id="r-inv" placeholder="50000"></div>
+        <button class="btn btn-p btn-sm" onclick="calcLiquidity()">Calculate</button>
+        <div id="liq-results" style="margin-top:10px;font-size:.82rem"></div>
+      </div></div>
+      <div class="cd"><div class="cd-h">Leverage</div><div class="cd-b">
+        <div class="fg"><label>Total Debt</label><input type="number" id="r-debt" placeholder="200000"></div>
+        <div class="fg"><label>Total Assets</label><input type="number" id="r-ta2" placeholder="500000"></div>
+        <div class="fg"><label>EBIT</label><input type="number" id="r-ebit" placeholder="80000"></div>
+        <div class="fg"><label>Interest Expense</label><input type="number" id="r-int" placeholder="20000"></div>
+        <button class="btn btn-p btn-sm" onclick="calcLeverage()">Calculate</button>
+        <div id="lev-results" style="margin-top:10px;font-size:.82rem"></div>
+      </div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ LEADERSHIP QUIZ ═══ -->
+<div class="sec" id="t-leadership">
+  <div class="photo-panel">
+    <img src="https://images.unsplash.com/photo-1552664730-d307ca884978?w=1200&q=80" alt="">
+    <div class="photo-overlay">
+      <h3>Leadership Style Assessment</h3>
+      <p>Discover your leadership style &mdash; answer honestly for the most accurate result</p>
+    </div>
+  </div>
+  <div id="quiz-container"></div>
+  <div id="quiz-result" style="display:none"></div>
+</div>
+
+<!-- ═══ PITCH TIMER ═══ -->
+<div class="sec" id="t-pitch">
+  <div class="photo-panel">
+    <img src="https://images.unsplash.com/photo-1475721027785-f74eccf877e2?w=1200&q=80" alt="">
+    <div class="photo-overlay">
+      <h3>Elevator Pitch Timer &amp; Builder</h3>
+      <p>Craft your pitch and practice delivering it within the time limit</p>
+    </div>
+  </div>
+  <div class="g2">
+    <div><div class="cd"><div class="cd-h">Practice Timer</div><div class="cd-b">
+      <div style="display:flex;gap:6px;margin-bottom:14px;justify-content:center">
+        <button class="btn btn-sm btn-s" onclick="setTimer(30)">30s</button>
+        <button class="btn btn-sm btn-s" onclick="setTimer(60)">60s</button>
+        <button class="btn btn-sm btn-g" onclick="setTimer(120)">2 min</button>
+        <button class="btn btn-sm btn-s" onclick="setTimer(180)">3 min</button>
+        <button class="btn btn-sm btn-s" onclick="setTimer(300)">5 min</button>
+      </div>
+      <div class="timer-display" id="timer-display">2:00</div>
+      <div class="timer-controls">
+        <button class="btn btn-p" id="timer-start" onclick="toggleTimer()">Start</button>
+        <button class="btn btn-s" onclick="resetTimer()">Reset</button>
+      </div>
+      <div style="text-align:center;font-size:.76rem;color:var(--g500)" id="timer-tip">Select a duration and practice your pitch out loud.</div>
+    </div></div></div>
+    <div><div class="cd"><div class="cd-h">Pitch Builder Framework</div><div class="cd-b">
+      <div class="fg"><label>Hook &mdash; Grab attention</label><textarea id="pitch-hook" placeholder="Did you know that 90% of startups fail because..." rows="2"></textarea></div>
+      <div class="fg"><label>Problem &mdash; What pain do you solve?</label><textarea id="pitch-problem" placeholder="Students struggle to find..." rows="2"></textarea></div>
+      <div class="fg"><label>Solution &mdash; Your unique approach</label><textarea id="pitch-solution" placeholder="Our platform uses AI to..." rows="2"></textarea></div>
+      <div class="fg"><label>Traction &mdash; Proof it works</label><textarea id="pitch-traction" placeholder="We have already onboarded 500 users..." rows="2"></textarea></div>
+      <div class="fg"><label>Ask &mdash; What do you need?</label><textarea id="pitch-ask" placeholder="We are seeking $50K in seed funding to..." rows="2"></textarea></div>
+      <button class="btn btn-p" onclick="compilePitch()">Compile Full Pitch</button>
+      <div id="pitch-output" style="margin-top:10px;padding:14px;background:var(--g50);border-radius:var(--rs);font-size:.84rem;display:none;border:1px solid var(--g200)"></div>
+    </div></div></div>
+  </div>
+</div>
+
+<!-- ═══ BMC ═══ -->
+<div class="sec" id="t-bmc">
+  <div class="photo-panel">
+    <img src="https://images.unsplash.com/photo-1559136555-9303baea8ebd?w=1200&q=80" alt="">
+    <div class="photo-overlay">
+      <h3>Business Model Canvas</h3>
+      <p>Map your venture idea &mdash; built for your Capstone Project</p>
+    </div>
+  </div>
+  <div class="fg"><label>Venture Name</label><input type="text" id="bmc-name" placeholder="Your capstone project venture name..."></div>
+  <div class="bmc-grid">
+    <div class="bmc-cell span2"><h4>Key Partners</h4><textarea placeholder="Who are your key partners and suppliers?"></textarea></div>
+    <div class="bmc-cell"><h4>Key Activities</h4><textarea placeholder="What key activities does your value proposition require?"></textarea></div>
+    <div class="bmc-cell span2"><h4>Value Propositions</h4><textarea placeholder="What value do you deliver? What problem do you solve?"></textarea></div>
+    <div class="bmc-cell"><h4>Customer Relationships</h4><textarea placeholder="What relationship does each segment expect?"></textarea></div>
+    <div class="bmc-cell span2"><h4>Customer Segments</h4><textarea placeholder="For whom are you creating value?"></textarea></div>
+    <div class="bmc-cell"><h4>Key Resources</h4><textarea placeholder="What key resources are required?"></textarea></div>
+    <div class="bmc-cell"><h4>Channels</h4><textarea placeholder="How do you reach your segments?"></textarea></div>
+  </div>
+  <div class="g2" style="margin-top:1px">
+    <div class="bmc-cell"><h4>Cost Structure</h4><textarea placeholder="Most important costs in your business model?"></textarea></div>
+    <div class="bmc-cell"><h4>Revenue Streams</h4><textarea placeholder="For what value are customers willing to pay?"></textarea></div>
+  </div>
+  <div style="margin-top:14px;display:flex;gap:8px">
+    <button class="btn btn-p" onclick="exportBMC()">Export as Text</button>
+    <button class="btn btn-s" onclick="if(confirm('Clear all fields?')){document.querySelectorAll('#t-bmc textarea').forEach(t=>t.value='')}">Clear All</button>
+  </div>
+</div>
+
+<!-- ═══ CAREER ═══ -->
+<div class="sec" id="t-career">
+  <div class="photo-panel">
+    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=1200&q=80" alt="">
+    <div class="photo-overlay">
+      <h3>BS/MBA Career Path Explorer</h3>
+      <p>See how your disciplines connect to real career paths</p>
+    </div>
+  </div>
+  <div class="g2">
+    <div>
+      <div class="itabs" id="career-tabs">
+        <button class="itab on" data-cf="all">All Paths</button>
+        <button class="itab" data-cf="marketing">Marketing</button>
+        <button class="itab" data-cf="finance">Finance</button>
+        <button class="itab" data-cf="scm">Supply Chain</button>
+        <button class="itab" data-cf="consulting">Consulting</button>
+        <button class="itab" data-cf="entrepreneurship">Entrepreneurship</button>
+        <button class="itab" data-cf="leadership">Leadership</button>
+      </div>
+      <div id="career-path-list"></div>
+    </div>
+    <div>
+      <div class="cd" id="career-detail" style="position:sticky;top:120px">
+        <div class="cd-h">Select a Career Path</div>
+        <div class="cd-b" style="color:var(--g500);font-size:.84rem">
+          Click on any career path on the left to see details including salary ranges, relevant coursework, and skills to develop.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ GRADES ═══ -->
+<div class="sec" id="t-grades">
+  <div class="photo-panel">
+    <img src="https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=1200&q=80" alt="">
+    <div class="photo-overlay">
+      <h3>Grade Calculator</h3>
+      <p>Estimate your projected final grade &mdash; adjust sliders for each category</p>
+    </div>
+  </div>
+  <div class="grade-calc">
+    <div class="cd"><div class="cd-b">
+      <div class="grade-ig"><label>Attendance &amp; Participation <span class="wt">5% weight</span></label><div class="grade-sr"><input type="range" class="grade-sl" id="g-att" min="0" max="100" value="95" oninput="updGrade()"><span class="grade-v" id="v-att">95%</span></div></div>
+      <div class="grade-ig"><label>Written Assignments <span class="wt">30% weight</span></label><div class="grade-sr"><input type="range" class="grade-sl" id="g-wr" min="0" max="100" value="90" oninput="updGrade()"><span class="grade-v" id="v-wr">90%</span></div></div>
+      <div class="grade-ig"><label>Quizzes <span class="wt">30% weight</span></label><div class="grade-sr"><input type="range" class="grade-sl" id="g-qz" min="0" max="100" value="88" oninput="updGrade()"><span class="grade-v" id="v-qz">88%</span></div></div>
+      <div class="grade-ig"><label>Group Presentations <span class="wt">30% weight</span></label><div class="grade-sr"><input type="range" class="grade-sl" id="g-gp" min="0" max="100" value="92" oninput="updGrade()"><span class="grade-v" id="v-gp">92%</span></div></div>
+      <div class="grade-ig"><label>Capstone Project <span class="wt">3% weight</span></label><div class="grade-sr"><input type="range" class="grade-sl" id="g-cp" min="0" max="100" value="90" oninput="updGrade()"><span class="grade-v" id="v-cp">90%</span></div></div>
+      <div class="grade-ig"><label>Final Quiz <span class="wt">2% weight</span></label><div class="grade-sr"><input type="range" class="grade-sl" id="g-fq" min="0" max="100" value="85" oninput="updGrade()"><span class="grade-v" id="v-fq">85%</span></div></div>
+    </div></div>
+    <div class="grade-res">
+      <div class="gr-l">Projected Grade</div>
+      <div class="gr-g" id="gr-letter">A-</div>
+      <div class="gr-p" id="gr-pct">90.2%</div>
+      <div class="gr-bd" id="gr-bd"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ TEAM ═══ -->
+<div class="sec" id="t-team">
+  <div class="photo-panel">
+    <img src="https://images.unsplash.com/photo-1523240795612-9a054b0db644?w=1200&q=80" alt="">
+    <div class="photo-overlay">
+      <h3>Instructors &amp; Teaching Assistants</h3>
+      <p>The BS/MBA program team &mdash; reach out for help in your discipline area</p>
+    </div>
+  </div>
+  <div class="sec-label">Instructors</div>
+  <div class="g2" style="margin-bottom:28px">
+    <div class="cd inst"><div class="cd-b">
+      <div style="font-size:1rem;font-weight:800;color:var(--navy);margin-bottom:2px">Louis Martarano</div>
+      <div style="font-size:.78rem;color:var(--g500);margin-bottom:12px">Director, Science BS/MBA Program</div>
+      <div style="font-size:.82rem;margin-bottom:5px"><a href="mailto:LAM46@psu.edu" style="color:var(--navy-l);text-decoration:none;font-weight:600">LAM46@psu.edu</a></div>
+      <div style="font-size:.82rem;margin-bottom:5px;color:var(--g700)">570-397-0896</div>
+      <div style="font-size:.78rem;color:var(--g500)">Office Hours by appointment on Calendly</div>
+    </div></div>
+    <div class="cd inst"><div class="cd-b">
+      <div style="font-size:1rem;font-weight:800;color:var(--navy);margin-bottom:2px">Dr. Beth Johnson</div>
+      <div style="font-size:.78rem;color:var(--g500);margin-bottom:12px">Director of Academics and Advisor, Science BS/MBA Program</div>
+      <div style="font-size:.82rem;margin-bottom:5px"><a href="mailto:bai107@psu.edu" style="color:var(--navy-l);text-decoration:none;font-weight:600">bai107@psu.edu</a></div>
+      <div style="font-size:.78rem;color:var(--g500)">Office Hours by appointment on Starfish</div>
+    </div></div>
+  </div>
+  <div class="sec-label">Teaching Assistants</div>
+  <div class="itabs" id="ta-tabs" style="margin-bottom:14px">
+    <button class="itab on" data-tf="all">All</button>
+    <button class="itab" data-tf="Marketing">Marketing</button>
+    <button class="itab" data-tf="Finance">Finance</button>
+    <button class="itab" data-tf="Supply Chain">SCM</button>
+    <button class="itab" data-tf="Leadership">Leadership</button>
+    <button class="itab" data-tf="Entrepreneurship">Entrepreneurship</button>
+    <button class="itab" data-tf="Project Management">Project Mgmt</button>
+  </div>
+  <div class="g3" id="ta-grid"></div>
+</div>
+
+</main>
+
+<footer class="ft">
+  <b>Penn State BS/MBA Program Toolkit</b><br>
+  Smeal College of Business &middot; Eberly College of Science<br>
+  SC 306W Program Seminar &middot; Spring 2026
+</footer>
+
+<script>
+// ═══ NAV ═══
+document.querySelectorAll('.nt').forEach(t=>{t.addEventListener('click',()=>{document.querySelectorAll('.nt').forEach(x=>x.classList.remove('on'));document.querySelectorAll('.sec').forEach(s=>s.classList.remove('on'));t.classList.add('on');document.getElementById('t-'+t.dataset.t).classList.add('on')})});
+
+// ═══ INNER TABS ═══
+function setupTabs(sel,pre,hide){document.querySelectorAll(sel).forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll(sel).forEach(b=>b.classList.remove('on'));btn.classList.add('on');const k=btn.dataset.ct||btn.dataset.ft||btn.dataset.tf||btn.dataset.cf;document.querySelectorAll(`[id^="${hide}"]`).forEach(el=>el.style.display='none');const tgt=document.getElementById(pre+k);if(tgt)tgt.style.display='';if(btn.dataset.tf!==undefined)renderTAs(btn.dataset.tf);if(btn.dataset.cf!==undefined)renderCareers(btn.dataset.cf)})})}
+setupTabs('#case-tabs .itab','ct-','ct-');
+setupTabs('#fin-tabs .itab','ft-','ft-');
+
+// ═══ FILE UPLOAD & AUTO-FRAMEWORK ═══
+function handleDrop(e){e.preventDefault();document.getElementById('upload-zone').classList.remove('drag');const file=e.dataTransfer.files[0];if(file)processFile(file)}
+function handleFileUpload(e){const file=e.target.files[0];if(file)processFile(file)}
+function processFile(file){
+  const status=document.getElementById('upload-status');
+  status.style.display='block';
+  status.textContent='Reading file: '+file.name+'...';
+  const reader=new FileReader();
+  reader.onload=function(e){
+    const text=e.target.result;
+    status.innerHTML='<b>File loaded:</b> '+file.name+' ('+text.length+' characters). Auto-populating frameworks...';
+    autoPopulateFrameworks(text,file.name);
+  };
+  reader.readAsText(file);
+}
+
+function autoPopulateFrameworks(text,filename){
+  const lower=text.toLowerCase();
+  // Try to detect company name from filename
+  const nameMatch=filename.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
+  document.getElementById('swot-company').value=nameMatch;
+  document.getElementById('porter-company').value=nameMatch;
+  document.getElementById('mix-company').value=nameMatch;
+
+  // Keyword-based extraction for SWOT
+  const strengths=[],weaknesses=[],opportunities=[],threats=[];
+  const sentences=text.split(/[.!?\n]+/).map(s=>s.trim()).filter(s=>s.length>15);
+
+  const strengthKeywords=['strong','advantage','leading','innovative','established','efficient','expertise','proprietary','loyal','reputation','quality','growth','profit','unique','patent','brand recognition'];
+  const weaknessKeywords=['weak','lack','limited','poor','behind','expensive','inefficient','dependent','shortage','declining','narrow','vulnerability','gap','costly','slow'];
+  const opportunityKeywords=['opportunity','emerging','expand','growing market','trend','untapped','demand','partnership','acquisition','new market','digital','innovation','regulation change','global'];
+  const threatKeywords=['threat','competition','regulatory','risk','decline','substitute','disruption','recession','tariff','lawsuit','volatile','uncertainty','pressure','new entrant','price war'];
+
+  sentences.forEach(sent=>{
+    const sl=sent.toLowerCase();
+    if(strengthKeywords.some(k=>sl.includes(k))&&strengths.length<5) strengths.push('- '+sent.substring(0,120));
+    if(weaknessKeywords.some(k=>sl.includes(k))&&weaknesses.length<5) weaknesses.push('- '+sent.substring(0,120));
+    if(opportunityKeywords.some(k=>sl.includes(k))&&opportunities.length<5) opportunities.push('- '+sent.substring(0,120));
+    if(threatKeywords.some(k=>sl.includes(k))&&threats.length<5) threats.push('- '+sent.substring(0,120));
+  });
+
+  document.getElementById('swot-s').value=strengths.join('\n')||'No strength indicators detected. Fill in manually.';
+  document.getElementById('swot-w').value=weaknesses.join('\n')||'No weakness indicators detected. Fill in manually.';
+  document.getElementById('swot-o').value=opportunities.join('\n')||'No opportunity indicators detected. Fill in manually.';
+  document.getElementById('swot-t').value=threats.join('\n')||'No threat indicators detected. Fill in manually.';
+
+  // Marketing 4P's extraction
+  const productKeywords=['product','feature','design','quality','packaging','service','specification','offering'];
+  const priceKeywords=['price','cost','pricing','margin','discount','value','premium','afford'];
+  const placeKeywords=['distribution','channel','retail','online','store','logistics','supply','location','market'];
+  const promoKeywords=['advertis','promotion','marketing','campaign','brand','social media','PR','public relation','sponsor'];
+
+  const productSents=[],priceSents=[],placeSents=[],promoSents=[];
+  sentences.forEach(sent=>{
+    const sl=sent.toLowerCase();
+    if(productKeywords.some(k=>sl.includes(k))&&productSents.length<3)productSents.push('- '+sent.substring(0,120));
+    if(priceKeywords.some(k=>sl.includes(k))&&priceSents.length<3)priceSents.push('- '+sent.substring(0,120));
+    if(placeKeywords.some(k=>sl.includes(k))&&placeSents.length<3)placeSents.push('- '+sent.substring(0,120));
+    if(promoKeywords.some(k=>sl.includes(k))&&promoSents.length<3)promoSents.push('- '+sent.substring(0,120));
+  });
+
+  document.getElementById('mix-product').value=productSents.join('\n');
+  document.getElementById('mix-price').value=priceSents.join('\n');
+  document.getElementById('mix-place').value=placeSents.join('\n');
+  document.getElementById('mix-promo').value=promoSents.join('\n');
+
+  document.getElementById('upload-status').innerHTML='<b>Done.</b> Extracted '+sentences.length+' sentences from "'+nameMatch+'". Review and refine the auto-populated fields below.';
+}
+
+// ═══ STARR ═══
+function generateSTARR(){const q=document.getElementById('starr-q').value||'[Interview Question]';const s=document.getElementById('starr-s').value;const t=document.getElementById('starr-t').value;const a=document.getElementById('starr-a').value;const r=document.getElementById('starr-r').value;const rf=document.getElementById('starr-rf').value;if(!s&&!t&&!a&&!r)return;let out='Question: '+q+'\n\n';if(s)out+=s.trim()+' ';if(t)out+=t.trim()+' ';if(a)out+='\n\n'+a.trim()+' ';if(r)out+='\n\n'+r.trim()+' ';if(rf)out+='\n\n'+rf.trim();document.getElementById('starr-output').textContent=out}
+function clearSTARR(){['starr-q','starr-s','starr-t','starr-a','starr-r','starr-rf'].forEach(id=>document.getElementById(id).value='');document.getElementById('starr-output').innerHTML='<span style="color:var(--g500);font-style:italic">Fill in the STARR steps and click Generate.</span>'}
+function copySTARR(){navigator.clipboard.writeText(document.getElementById('starr-output').textContent).then(()=>alert('Copied to clipboard.'))}
+
+// ═══ EXPORT FUNCTIONS ═══
+function copyText(t){navigator.clipboard.writeText(t).then(()=>alert('Copied to clipboard.'))}
+function exportSWOT(){const c=document.getElementById('swot-company').value||'Company';let o='SWOT Analysis: '+c+'\n'+'='.repeat(40)+'\n\n';o+='STRENGTHS:\n'+(document.getElementById('swot-s').value||'(empty)')+'\n\n';o+='WEAKNESSES:\n'+(document.getElementById('swot-w').value||'(empty)')+'\n\n';o+='OPPORTUNITIES:\n'+(document.getElementById('swot-o').value||'(empty)')+'\n\n';o+='THREATS:\n'+(document.getElementById('swot-t').value||'(empty)')+'\n';copyText(o)}
+function exportPorter(){const c=document.getElementById('porter-company').value||'Industry';const f=[['Threat of New Entrants','pf-new','pf-new-t'],['Supplier Power','pf-sup','pf-sup-t'],['Competitive Rivalry','pf-riv','pf-riv-t'],['Buyer Power','pf-buy','pf-buy-t'],['Threat of Substitutes','pf-sub','pf-sub-t']];let o="Porter's Five Forces: "+c+'\n'+'='.repeat(40)+'\n\n';f.forEach(x=>{o+=x[0]+' ('+document.getElementById(x[1]).value+'):\n'+(document.getElementById(x[2]).value||'(empty)')+'\n\n'});copyText(o)}
+function exportMix(){const c=document.getElementById('mix-company').value||'Product';let o='Marketing Mix (4Ps): '+c+'\n'+'='.repeat(40)+'\n\n';['Product:mix-product','Price:mix-price','Place:mix-place','Promotion:mix-promo'].forEach(x=>{const[l,id]=x.split(':');o+=l.toUpperCase()+':\n'+(document.getElementById(id).value||'(empty)')+'\n\n'});copyText(o)}
+function exportBMC(){const n=document.getElementById('bmc-name').value||'Venture';const cells=document.querySelectorAll('#t-bmc .bmc-cell');let o='Business Model Canvas: '+n+'\n'+'='.repeat(50)+'\n\n';cells.forEach(c=>{const h=c.querySelector('h4');const t=c.querySelector('textarea');if(h&&t)o+=h.textContent.trim()+':\n'+(t.value||'(empty)')+'\n\n'});copyText(o)}
+function clearFramework(t){if(t==='swot')['swot-s','swot-w','swot-o','swot-t'].forEach(id=>document.getElementById(id).value='');if(t==='porter')['pf-new-t','pf-sup-t','pf-riv-t','pf-buy-t','pf-sub-t'].forEach(id=>document.getElementById(id).value='');if(t==='4p')['mix-product','mix-price','mix-place','mix-promo'].forEach(id=>document.getElementById(id).value='')}
+
+// ═══ FINANCE ═══
+function calcNPV(){const inv=parseFloat(document.getElementById('npv-invest').value)||0;const rate=(parseFloat(document.getElementById('npv-rate').value)||0)/100;const flows=document.getElementById('npv-flows').value.split(',').map(x=>parseFloat(x.trim())||0);let npv=-inv;let bd='';flows.forEach((cf,i)=>{const pv=cf/Math.pow(1+rate,i+1);npv+=pv;bd+='Year '+(i+1)+': $'+cf.toLocaleString()+' > PV: $'+pv.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'\n'});document.getElementById('npv-val').textContent=(npv>=0?'+ ':'')+' $'+Math.abs(npv).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');document.getElementById('npv-val').style.color=npv>=0?'#4ADE80':'#F87171';document.getElementById('npv-verdict').textContent=npv>=0?'ACCEPT \u2014 positive NPV creates value':'REJECT \u2014 negative NPV destroys value';document.getElementById('npv-breakdown').textContent='Initial Investment: -$'+inv.toLocaleString()+'\n'+bd}
+function calcTVM(){const pv=parseFloat(document.getElementById('tvm-pv').value)||0;const r=(parseFloat(document.getElementById('tvm-rate').value)||0)/100;const n=parseFloat(document.getElementById('tvm-n').value)||0;const comp=parseInt(document.getElementById('tvm-comp').value);const fv=pv*Math.pow(1+r/comp,n*comp);document.getElementById('tvm-fv').textContent='$'+fv.toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',');document.getElementById('tvm-growth').textContent='Interest earned: $'+(fv-pv).toFixed(2).replace(/\B(?=(\d{3})+(?!\d))/g,',')+' ('+((fv/pv-1)*100).toFixed(1)+'% growth)'}
+function calcRatios(){const rev=parseFloat(document.getElementById('r-rev').value)||1;const ni=parseFloat(document.getElementById('r-ni').value)||0;const ta=parseFloat(document.getElementById('r-ta').value)||1;const eq=parseFloat(document.getElementById('r-eq').value)||1;document.getElementById('ratio-results').innerHTML='<div style="padding:6px 10px;background:var(--g50);border-radius:4px;margin-bottom:4px;border-left:3px solid var(--navy)"><b>Net Profit Margin:</b> '+(ni/rev*100).toFixed(1)+'%</div><div style="padding:6px 10px;background:var(--g50);border-radius:4px;margin-bottom:4px;border-left:3px solid var(--blue)"><b>ROA:</b> '+(ni/ta*100).toFixed(1)+'%</div><div style="padding:6px 10px;background:var(--g50);border-radius:4px;border-left:3px solid var(--green)"><b>ROE:</b> '+(ni/eq*100).toFixed(1)+'%</div>'}
+function calcLiquidity(){const ca=parseFloat(document.getElementById('r-ca').value)||0;const cl=parseFloat(document.getElementById('r-cl').value)||1;const inv=parseFloat(document.getElementById('r-inv').value)||0;document.getElementById('liq-results').innerHTML='<div style="padding:6px 10px;background:var(--g50);border-radius:4px;margin-bottom:4px;border-left:3px solid var(--navy)"><b>Current Ratio:</b> '+(ca/cl).toFixed(2)+'</div><div style="padding:6px 10px;background:var(--g50);border-radius:4px;border-left:3px solid var(--blue)"><b>Quick Ratio:</b> '+((ca-inv)/cl).toFixed(2)+'</div>'}
+function calcLeverage(){const debt=parseFloat(document.getElementById('r-debt').value)||0;const ta=parseFloat(document.getElementById('r-ta2').value)||1;const ebit=parseFloat(document.getElementById('r-ebit').value)||0;const int=parseFloat(document.getElementById('r-int').value)||1;document.getElementById('lev-results').innerHTML='<div style="padding:6px 10px;background:var(--g50);border-radius:4px;margin-bottom:4px;border-left:3px solid var(--navy)"><b>Debt Ratio:</b> '+(debt/ta*100).toFixed(1)+'%</div><div style="padding:6px 10px;background:var(--g50);border-radius:4px;border-left:3px solid var(--blue)"><b>Interest Coverage:</b> '+(ebit/int).toFixed(2)+'x</div>'}
+
+// ═══ LEADERSHIP QUIZ ═══
+const QUIZ=[
+  {q:"When your team faces a tight deadline, you typically:",opts:[{t:"Create a detailed schedule and assign specific tasks to each person",s:"directive"},{t:"Ask the team what support they need and remove obstacles",s:"servant"},{t:"Paint a compelling vision of what success looks like to energize everyone",s:"visionary"},{t:"Encourage team members to figure out the best approach themselves",s:"delegative"}]},
+  {q:"A team member disagrees with your approach. You:",opts:[{t:"Listen carefully, ask probing questions, and look for a synthesis of ideas",s:"collaborative"},{t:"Explain your reasoning and make the final call",s:"directive"},{t:"Reframe the disagreement around shared values and the bigger picture",s:"visionary"},{t:"Ask them to propose an alternative and let them run with it if solid",s:"delegative"}]},
+  {q:"You are leading a new initiative. Your first step is to:",opts:[{t:"Understand each team member's strengths and development goals",s:"servant"},{t:"Define the vision and get everyone excited about the destination",s:"visionary"},{t:"Set clear milestones, roles, and accountability structures",s:"directive"},{t:"Bring the team together to co-create the strategy",s:"collaborative"}]},
+  {q:"How do you prefer to motivate people?",opts:[{t:"By connecting their work to a bigger purpose and meaning",s:"visionary"},{t:"By investing in their personal growth and removing pain points",s:"servant"},{t:"By setting clear expectations and recognizing achievement",s:"directive"},{t:"By trusting them with autonomy and ownership",s:"delegative"}]},
+  {q:"In a crisis situation, you tend to:",opts:[{t:"Take charge, make quick decisions, and communicate clearly",s:"directive"},{t:"Rally the team around a positive outcome and maintain morale",s:"visionary"},{t:"Check in with each person, ensure everyone feels supported",s:"servant"},{t:"Gather input from all sides before deciding on a path forward",s:"collaborative"}]},
+  {q:"Your ideal team culture is one where:",opts:[{t:"People are empowered to make decisions without waiting for permission",s:"delegative"},{t:"Everyone contributes ideas and decisions are made collectively",s:"collaborative"},{t:"People feel deeply cared for and supported in their growth",s:"servant"},{t:"There is a shared exciting vision that drives everyone forward",s:"visionary"}]}
+];
+const STYLES={directive:{name:"Directive Leader",color:"#1E40AF",desc:"You lead with clarity and decisiveness. You set clear expectations, make timely decisions, and ensure accountability. Teams look to you for structure, especially under pressure.",strengths:["Clear decision-making","Strong accountability","Effective under pressure","Efficient execution"],growth:["Solicit more input before deciding","Build patience for ambiguity","Develop active listening"],roles:["Operations Manager","Project Lead","Management Consultant","Executive Leadership"]},visionary:{name:"Visionary Leader",color:"#7C3AED",desc:"You inspire through vision and purpose. You excel at painting a compelling future and energizing people around shared goals. Your enthusiasm is contagious.",strengths:["Inspiring communication","Strategic thinking","Change management","Building shared purpose"],growth:["Balance vision with execution plans","Stay grounded in current realities","Develop operational follow-through"],roles:["Startup Founder / CEO","Brand Strategist","Innovation Lead","Venture Capital"]},servant:{name:"Servant Leader",color:"#059669",desc:"You lead by serving others first. You prioritize your team's growth, well-being, and success. People trust you deeply because you genuinely care about their development.",strengths:["Building trust","Developing talent","Creating psychological safety","Long-term team building"],growth:["Make tough unpopular decisions when needed","Set boundaries to avoid burnout","Develop comfort with conflict"],roles:["HR / People Leadership","Coaching & Mentoring","Nonprofit Leadership","Community Management"]},delegative:{name:"Delegative Leader",color:"#CA8A04",desc:"You lead by empowering others with autonomy and ownership. You trust your team's expertise and give them space to innovate, fostering creativity and self-reliance.",strengths:["Empowering others","Fostering innovation","Building self-reliant teams","Scaling leadership"],growth:["Provide more structure for junior members","Stay connected to details when needed","Give more frequent feedback"],roles:["R&D Leadership","Creative Director","Technical Lead","Entrepreneurship"]},collaborative:{name:"Collaborative Leader",color:"#0891B2",desc:"You lead through inclusion and collective intelligence. You value diverse perspectives and build consensus. Teams feel heard and invested because they shape decisions.",strengths:["Building consensus","Leveraging diverse perspectives","Cross-functional leadership","Inclusive decision-making"],growth:["Decide faster when consensus is not possible","Avoid analysis paralysis","Be comfortable with 80% agreement"],roles:["Product Management","Cross-functional Program Lead","Consulting","Strategic Partnerships"]}};
+let quizAnswers=[];
+function renderQuiz(){document.getElementById('quiz-container').innerHTML=QUIZ.map((q,i)=>'<div class="quiz-q" id="qq-'+i+'"><div class="qq">'+(i+1)+'. '+q.q+'</div><div class="quiz-opts">'+q.opts.map((o,j)=>'<div class="quiz-opt" onclick="selectOpt('+i+','+j+',\''+o.s+'\')" id="qo-'+i+'-'+j+'">'+o.t+'</div>').join('')+'</div></div>').join('')+'<div style="text-align:center;margin-top:18px"><button class="btn btn-p" onclick="showQuizResult()" id="quiz-submit" disabled>See My Leadership Style</button></div>';quizAnswers=new Array(QUIZ.length).fill(null)}
+function selectOpt(qi,oi,style){document.querySelectorAll('#qq-'+qi+' .quiz-opt').forEach(o=>o.classList.remove('sel'));document.getElementById('qo-'+qi+'-'+oi).classList.add('sel');quizAnswers[qi]=style;if(quizAnswers.every(a=>a!==null))document.getElementById('quiz-submit').disabled=false}
+function showQuizResult(){const counts={};quizAnswers.forEach(s=>{counts[s]=(counts[s]||0)+1});const top=Object.entries(counts).sort((a,b)=>b[1]-a[1]);const p=STYLES[top[0][0]];const s=top.length>1?STYLES[top[1][0]]:null;document.getElementById('quiz-container').style.display='none';const rd=document.getElementById('quiz-result');rd.style.display='block';rd.innerHTML='<div class="cd" style="border-top:3px solid '+p.color+';margin-bottom:20px"><div class="cd-b" style="text-align:center;padding:28px"><div style="font-size:1.4rem;font-weight:900;color:var(--navy);margin-bottom:4px">'+p.name+'</div>'+(s?'<div style="font-size:.82rem;color:var(--g500);margin-bottom:14px">with '+s.name+' tendencies</div>':'')+'<div style="font-size:.88rem;color:var(--g700);max-width:560px;margin:0 auto;line-height:1.6">'+p.desc+'</div></div></div><div class="g3"><div class="cd"><div class="cd-h" style="color:'+p.color+'">Core Strengths</div><div class="cd-b"><ul style="padding-left:16px;font-size:.84rem;display:flex;flex-direction:column;gap:3px">'+p.strengths.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div><div class="cd"><div class="cd-h" style="color:var(--orange)">Growth Areas</div><div class="cd-b"><ul style="padding-left:16px;font-size:.84rem;display:flex;flex-direction:column;gap:3px">'+p.growth.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div><div class="cd"><div class="cd-h" style="color:var(--green)">Ideal Career Paths</div><div class="cd-b"><ul style="padding-left:16px;font-size:.84rem;display:flex;flex-direction:column;gap:3px">'+p.roles.map(x=>'<li>'+x+'</li>').join('')+'</ul></div></div></div><div style="text-align:center;margin-top:18px"><button class="btn btn-s" onclick="retakeQuiz()">Retake Assessment</button></div>'}
+function retakeQuiz(){document.getElementById('quiz-result').style.display='none';document.getElementById('quiz-container').style.display='block';renderQuiz()}
+renderQuiz();
+
+// ═══ PITCH TIMER ═══
+let timerSeconds=120,timerInterval=null,timerRunning=false;
+function setTimer(s){timerSeconds=s;resetTimer()}
+function updateTimerDisplay(){const m=Math.floor(timerSeconds/60);const s=timerSeconds%60;const el=document.getElementById('timer-display');el.textContent=m+':'+String(s).padStart(2,'0');el.className='timer-display'+(timerSeconds<=10?' danger':timerSeconds<=30?' warn':'')}
+function toggleTimer(){if(timerRunning){clearInterval(timerInterval);timerRunning=false;document.getElementById('timer-start').textContent='Resume'}else{timerRunning=true;document.getElementById('timer-start').textContent='Pause';timerInterval=setInterval(()=>{if(timerSeconds>0){timerSeconds--;updateTimerDisplay()}else{clearInterval(timerInterval);timerRunning=false;document.getElementById('timer-start').textContent='Start';document.getElementById('timer-tip').textContent='Time is up. How did you do?';document.getElementById('timer-display').className='timer-display danger'}},1000)}}
+function resetTimer(){clearInterval(timerInterval);timerRunning=false;timerSeconds=120;updateTimerDisplay();document.getElementById('timer-start').textContent='Start';document.getElementById('timer-tip').textContent='Select a duration and practice your pitch out loud.'}
+updateTimerDisplay();
+function compilePitch(){const parts=['pitch-hook','pitch-problem','pitch-solution','pitch-traction','pitch-ask'];const text=parts.map(id=>document.getElementById(id).value).filter(Boolean).join('\n\n');if(!text)return;const out=document.getElementById('pitch-output');out.style.display='block';out.textContent=text}
+document.querySelectorAll('#t-pitch .btn-sm').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('#t-pitch .btn-sm').forEach(b=>{b.classList.remove('btn-g');b.classList.add('btn-s')});btn.classList.remove('btn-s');btn.classList.add('btn-g')})});
+
+// ═══ CAREER EXPLORER ═══
+const CAREERS=[
+  {cat:"marketing",title:"Brand Manager",desc:"Own a product line's marketing strategy, positioning, and go-to-market execution.",salary:"$75K \u2013 $130K",coursework:["Marketing Strategy","Case Studies","Presentation Skills"],roles:["Associate Brand Manager","Brand Manager","VP Marketing","CMO"],skills:["Market research","Consumer insights","P&L management","Cross-functional leadership"]},
+  {cat:"marketing",title:"Product Marketing Manager",desc:"Bridge product, sales, and marketing with positioning, messaging, and launch strategies.",salary:"$80K \u2013 $145K",coursework:["Marketing 4Ps","Product Innovation","FluMist Case"],roles:["PMM","Senior PMM","Director","VP Marketing"],skills:["Go-to-market strategy","Competitive analysis","Sales enablement","Storytelling"]},
+  {cat:"finance",title:"Investment Banking Analyst",desc:"Advise companies on M&A, capital raises, and financial restructuring.",salary:"$100K \u2013 $200K+",coursework:["Finance Module","TVM / NPV / IRR","Financial Ratios","Winfield Case"],roles:["Analyst","Associate","VP","Managing Director"],skills:["Financial modeling","Valuation","Due diligence","Client management"]},
+  {cat:"finance",title:"Financial Analyst / FP&A",desc:"Drive business decisions through financial planning, budgeting, and performance analysis.",salary:"$65K \u2013 $120K",coursework:["Finance Basics","Accounting & Ratios","Excel Assignments"],roles:["Financial Analyst","Senior Analyst","Finance Manager","CFO"],skills:["Excel / modeling","Budgeting","Variance analysis","Business partnering"]},
+  {cat:"scm",title:"Supply Chain Manager",desc:"Optimize end-to-end supply chain operations from sourcing to delivery.",salary:"$70K \u2013 $130K",coursework:["SCM Module","Root Beer Game","Ferrero Case","Forecasting & MRP"],roles:["SC Analyst","SCM Manager","Director of Ops","VP Supply Chain"],skills:["Demand forecasting","Procurement","Logistics","ERP systems"]},
+  {cat:"scm",title:"Operations Consultant",desc:"Help companies streamline operations, reduce costs, and improve efficiency.",salary:"$80K \u2013 $160K",coursework:["SCM Module","Project Management","Business Overview"],roles:["Analyst","Consultant","Senior Consultant","Partner"],skills:["Process optimization","Data analytics","Change management","Client communication"]},
+  {cat:"consulting",title:"Management Consultant",desc:"Solve complex business problems across strategy, operations, and organizational design.",salary:"$85K \u2013 $180K+",coursework:["All case studies","STARR interviews","Leadership","Presentations"],roles:["Analyst","Associate","Manager","Partner"],skills:["Problem structuring","Data analysis","Executive communication","Frameworks"]},
+  {cat:"consulting",title:"Strategy Consultant",desc:"Help C-suite executives make critical decisions about growth and competitive positioning.",salary:"$90K \u2013 $200K+",coursework:["Marketing Strategy","Finance","Porter's Five Forces","Case Interviews"],roles:["Strategy Analyst","Associate","Principal","Partner"],skills:["Market sizing","Competitive strategy","Financial modeling","Hypothesis-driven thinking"]},
+  {cat:"entrepreneurship",title:"Startup Founder",desc:"Build and scale your own venture from idea to product-market fit.",salary:"Varies widely",coursework:["Entrepreneurship","BMC","Capstone Project","Finance"],roles:["Founder","CEO","CTO","COO"],skills:["Opportunity recognition","Fundraising","Product development","Team building"]},
+  {cat:"entrepreneurship",title:"Venture Capital Associate",desc:"Evaluate startup investments and help portfolio companies grow.",salary:"$100K \u2013 $200K+",coursework:["Entrepreneurship","Finance","Valuation","Market Analysis"],roles:["Analyst","Associate","Principal","Partner"],skills:["Deal sourcing","Due diligence","Financial modeling","Industry expertise"]},
+  {cat:"leadership",title:"General Manager",desc:"Lead a business unit with full P&L responsibility across functions.",salary:"$90K \u2013 $200K+",coursework:["Leadership module","All business disciplines","Team management"],roles:["Assistant GM","General Manager","VP","Division President"],skills:["Cross-functional leadership","P&L management","Strategic planning","Team development"]},
+  {cat:"leadership",title:"Program / Project Manager",desc:"Lead complex initiatives from inception to delivery across teams and stakeholders.",salary:"$75K \u2013 $140K",coursework:["Project Management","Leadership","Supply Chain","Team skills"],roles:["PM","Senior PM","Director of PMO","VP Operations"],skills:["Stakeholder management","Risk assessment","Agile / Waterfall","Resource planning"]}
+];
+function renderCareers(filter){filter=filter||'all';const list=filter==='all'?CAREERS:CAREERS.filter(c=>c.cat===filter);document.getElementById('career-path-list').innerHTML=list.map((c,i)=>'<div class="career-node" onclick="showCareerDetail('+CAREERS.indexOf(c)+')"><div class="cn-t">'+c.title+'</div><div class="cn-d">'+c.desc+'</div><div class="cn-roles">'+c.roles.slice(0,3).map(r=>'<span>'+r+'</span>').join('')+'<span style="background:#DBEAFE;color:#1E40AF">'+c.salary+'</span></div></div>').join('')}
+function showCareerDetail(i){const c=CAREERS[i];document.getElementById('career-detail').innerHTML='<div class="cd-h">'+c.title+'</div><div class="cd-b"><p style="font-size:.86rem;margin-bottom:14px">'+c.desc+'</p><div style="margin-bottom:12px"><div style="font-weight:700;color:var(--navy);font-size:.78rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px">Salary Range</div><div style="font-size:1rem;font-weight:800;color:var(--green)">'+c.salary+'</div></div><div style="margin-bottom:12px"><div style="font-weight:700;color:var(--navy);font-size:.78rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px">Relevant Coursework</div>'+c.coursework.map(x=>'<span class="dt">'+x+'</span>').join('')+'</div><div style="margin-bottom:12px"><div style="font-weight:700;color:var(--navy);font-size:.78rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px">Career Progression</div><div style="display:flex;gap:3px;flex-wrap:wrap;align-items:center">'+c.roles.map((r,j)=>'<span class="dt" style="background:'+(j===0?'#DBEAFE':j===c.roles.length-1?'#D1FAE5':'var(--g100)')+'">'+r+'</span>'+(j<c.roles.length-1?'<span style="color:var(--g300);font-size:.7rem">&rarr;</span>':'')).join('')+'</div></div><div><div style="font-weight:700;color:var(--navy);font-size:.78rem;margin-bottom:4px;text-transform:uppercase;letter-spacing:.3px">Key Skills</div>'+c.skills.map(s=>'<span class="dt">'+s+'</span>').join('')+'</div></div>'}
+document.querySelectorAll('#career-tabs .itab').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('#career-tabs .itab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderCareers(btn.dataset.cf)})});
+renderCareers();
+
+// ═══ GRADE CALC ═══
+function updGrade(){const cats=[{id:'att',w:.05,l:'Attendance & Participation'},{id:'wr',w:.30,l:'Written Assignments'},{id:'qz',w:.30,l:'Quizzes'},{id:'gp',w:.30,l:'Group Presentations'},{id:'cp',w:.03,l:'Capstone Project'},{id:'fq',w:.02,l:'Final Quiz'}];let tot=0;let bd='';cats.forEach(c=>{const v=parseInt(document.getElementById('g-'+c.id).value);document.getElementById('v-'+c.id).textContent=v+'%';const contrib=v*c.w;tot+=contrib;bd+='<div class="gr-bd-r"><span>'+c.l+'</span><span>'+contrib.toFixed(1)+'%</span></div>'});let letter;if(tot>=94)letter='A';else if(tot>=90)letter='A-';else if(tot>=87)letter='B+';else if(tot>=83)letter='B';else if(tot>=80)letter='B-';else if(tot>=77)letter='C+';else if(tot>=70)letter='C';else if(tot>=60)letter='D';else letter='F';document.getElementById('gr-letter').textContent=letter;document.getElementById('gr-pct').textContent=tot.toFixed(1)+'%';document.getElementById('gr-bd').innerHTML=bd}
+updGrade();
+
+// ═══ TAs ═══
+const TAs=[{name:"Paola Bianchi",d:["Supply Chain Management","Project Management"],email:"pab5534@psu.edu",i:"PB"},{name:"Jakub Dingo",d:["Finance"],email:"jcd5828@psu.edu",i:"JD"},{name:"James Hanley",d:["Company Structure","Governance","Entrepreneurship","Project Management"],email:"jeh6243@psu.edu",i:"JH"},{name:"Grace Harrell",d:["Marketing","Entrepreneurship"],email:"gfh5158@psu.edu",i:"GH"},{name:"Isabella Kohout",d:["Supply Chain Management","Finance","Writing Feedback"],email:"ikk5144@psu.edu",i:"IK"},{name:"Galen Sutterlin",d:["Leadership","Marketing"],email:"gks5345@psu.edu",i:"GS"}];
+function renderTAs(f){f=f||'all';const list=f==='all'?TAs:TAs.filter(t=>t.d.some(x=>x.includes(f)));document.getElementById('ta-grid').innerHTML=list.map(t=>'<div class="ta-cd"><div class="ta-av">'+t.i+'</div><div class="ta-n">'+t.name+'</div><div style="margin-bottom:8px">'+t.d.map(x=>'<span class="dt">'+x+'</span>').join('')+'</div><a class="ta-e" href="mailto:'+t.email+'">'+t.email+'</a></div>').join('')}
+document.querySelectorAll('#ta-tabs .itab').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('#ta-tabs .itab').forEach(b=>b.classList.remove('on'));btn.classList.add('on');renderTAs(btn.dataset.tf)})});
+renderTAs();
+</script>
+</body>
+</html>
