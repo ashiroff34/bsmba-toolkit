@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>BS/MBA Toolkit | Penn State</title>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <style>
 :root{
   --navy:#041E42;--navy-l:#1E407C;--navy-d:#021029;
@@ -32,11 +33,12 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--g50
 .chip{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,.08);padding:4px 12px;border-radius:3px;font-size:.68rem;font-weight:500;letter-spacing:.2px}
 
 /* NAV */
-.nav{background:var(--wh);border-bottom:2px solid var(--g200);padding:0 20px;overflow-x:auto;-webkit-overflow-scrolling:touch}
-.nav-in{display:flex;gap:0;max-width:1320px;margin:0 auto}
-.nt{padding:13px 18px;font-size:.75rem;font-weight:600;color:var(--g500);border:none;background:none;cursor:pointer;border-bottom:2px solid transparent;transition:var(--tr);white-space:nowrap;text-transform:uppercase;letter-spacing:.5px;margin-bottom:-2px}
-.nt:hover{color:var(--navy)}
-.nt.on{color:var(--navy);border-bottom-color:var(--gold)}
+.nav{background:var(--navy-d);padding:10px 20px;overflow-x:auto;-webkit-overflow-scrolling:touch;border-bottom:3px solid var(--gold)}
+.nav-in{display:flex;gap:6px;max-width:1320px;margin:0 auto;align-items:center}
+.nav-label{color:rgba(255,255,255,.4);font-size:.6rem;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;margin-right:8px;white-space:nowrap;padding:8px 0}
+.nt{padding:8px 16px;font-size:.72rem;font-weight:600;color:rgba(255,255,255,.6);border:1.5px solid rgba(255,255,255,.12);background:rgba(255,255,255,.05);cursor:pointer;transition:var(--tr);white-space:nowrap;text-transform:uppercase;letter-spacing:.4px;border-radius:4px}
+.nt:hover{color:var(--wh);background:rgba(255,255,255,.1);border-color:rgba(255,255,255,.25)}
+.nt.on{color:var(--navy-d);background:var(--gold);border-color:var(--gold);font-weight:800}
 
 /* MAIN */
 .mn{max-width:1320px;margin:0 auto;padding:28px}
@@ -234,6 +236,7 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--g50
 
 <nav class="nav">
   <div class="nav-in">
+    <span class="nav-label">Tools:</span>
     <button class="nt on" data-t="starr">STARR Builder</button>
     <button class="nt" data-t="case">Case Frameworks</button>
     <button class="nt" data-t="finance">Finance Calc</button>
@@ -328,8 +331,8 @@ body{font-family:'Inter',system-ui,-apple-system,sans-serif;background:var(--g50
   <!-- FILE UPLOAD -->
   <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()" ondragover="event.preventDefault();this.classList.add('drag')" ondragleave="this.classList.remove('drag')" ondrop="handleDrop(event)">
     <div class="uz-icon"><svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="square" stroke-linejoin="miter" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-9L12 3m0 0l4.5 4.5M12 3v13.5"/></svg></div>
-    <div class="uz-title">Upload a case document to auto-populate frameworks</div>
-    <div class="uz-sub">Drop a .txt or .pdf file here, or click to browse. The text will be analyzed and key insights extracted into the framework below.</div>
+    <div class="uz-title">Upload a case document to auto-populate all three frameworks</div>
+    <div class="uz-sub">Drop a PDF or text file here, or click to browse. The document will be parsed and analyzed to populate SWOT, Porter's Five Forces, and Marketing 4Ps automatically.</div>
     <input type="file" id="file-input" accept=".txt,.pdf,.doc,.docx,.md" onchange="handleFileUpload(event)">
   </div>
   <div id="upload-status" style="display:none;padding:12px 16px;background:var(--g100);border-radius:var(--rs);margin-bottom:16px;font-size:.82rem;color:var(--g700)"></div>
@@ -684,74 +687,233 @@ setupTabs('#fin-tabs .itab','ft-','ft-');
 // ═══ FILE UPLOAD & AUTO-FRAMEWORK ═══
 function handleDrop(e){e.preventDefault();document.getElementById('upload-zone').classList.remove('drag');const file=e.dataTransfer.files[0];if(file)processFile(file)}
 function handleFileUpload(e){const file=e.target.files[0];if(file)processFile(file)}
-function processFile(file){
+
+async function processFile(file){
   const status=document.getElementById('upload-status');
   status.style.display='block';
-  status.textContent='Reading file: '+file.name+'...';
-  const reader=new FileReader();
-  reader.onload=function(e){
-    const text=e.target.result;
-    status.innerHTML='<b>File loaded:</b> '+file.name+' ('+text.length+' characters). Auto-populating frameworks...';
+  status.innerHTML='<b>Reading file:</b> '+file.name+'...';
+
+  const ext=file.name.split('.').pop().toLowerCase();
+
+  try{
+    let text='';
+    if(ext==='pdf'){
+      status.innerHTML='<b>Parsing PDF:</b> '+file.name+' &mdash; extracting text from all pages...';
+      text=await extractPDFText(file);
+    } else {
+      text=await readTextFile(file);
+    }
+
+    if(!text||text.trim().length<20){
+      status.innerHTML='<b style="color:var(--red)">Error:</b> Could not extract meaningful text from "'+file.name+'". Try a different file or paste text manually.';
+      return;
+    }
+
+    status.innerHTML='<b>Analyzing:</b> '+text.length+' characters extracted. Running framework analysis...';
     autoPopulateFrameworks(text,file.name);
-  };
-  reader.readAsText(file);
+  } catch(err){
+    status.innerHTML='<b style="color:var(--red)">Error reading file:</b> '+err.message+'. Make sure the file is a valid PDF or text file.';
+  }
+}
+
+function readTextFile(file){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=e=>resolve(e.target.result);
+    reader.onerror=()=>reject(new Error('Failed to read file'));
+    reader.readAsText(file);
+  });
+}
+
+async function extractPDFText(file){
+  const arrayBuffer=await file.arrayBuffer();
+  pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+  const pdf=await pdfjsLib.getDocument({data:arrayBuffer}).promise;
+  let fullText='';
+  for(let i=1;i<=pdf.numPages;i++){
+    const page=await pdf.getPage(i);
+    const content=await page.getTextContent();
+    const pageText=content.items.map(item=>item.str).join(' ');
+    fullText+=pageText+'\n';
+  }
+  return fullText;
 }
 
 function autoPopulateFrameworks(text,filename){
-  const lower=text.toLowerCase();
-  // Try to detect company name from filename
   const nameMatch=filename.replace(/\.[^.]+$/,'').replace(/[-_]/g,' ');
   document.getElementById('swot-company').value=nameMatch;
   document.getElementById('porter-company').value=nameMatch;
   document.getElementById('mix-company').value=nameMatch;
 
-  // Keyword-based extraction for SWOT
-  const strengths=[],weaknesses=[],opportunities=[],threats=[];
-  const sentences=text.split(/[.!?\n]+/).map(s=>s.trim()).filter(s=>s.length>15);
+  // Smart sentence splitting: handle PDFs with weird whitespace
+  const cleaned=text.replace(/\s+/g,' ').replace(/([.!?])\s+/g,'$1\n');
+  const sentences=cleaned.split('\n').map(s=>s.trim()).filter(s=>s.length>20&&s.length<500);
 
-  const strengthKeywords=['strong','advantage','leading','innovative','established','efficient','expertise','proprietary','loyal','reputation','quality','growth','profit','unique','patent','brand recognition'];
-  const weaknessKeywords=['weak','lack','limited','poor','behind','expensive','inefficient','dependent','shortage','declining','narrow','vulnerability','gap','costly','slow'];
-  const opportunityKeywords=['opportunity','emerging','expand','growing market','trend','untapped','demand','partnership','acquisition','new market','digital','innovation','regulation change','global'];
-  const threatKeywords=['threat','competition','regulatory','risk','decline','substitute','disruption','recession','tariff','lawsuit','volatile','uncertainty','pressure','new entrant','price war'];
+  // ── SWOT ANALYSIS ──
+  const swotRules={
+    strengths:{
+      keywords:['strong','advantage','leading','innovative','established','efficient','expertise','proprietary','loyal','reputation','quality','profit','unique','patent','brand recognition','market leader','competitive advantage','core competency','well-known','trusted','dominant','superior','best-in-class','high margin','scalable','robust','proven track record','differentiat'],
+      contextPatterns:[/(?:key|core|main|primary)\s+(?:strength|advantage)/i,/(?:excels?|strong)\s+(?:at|in)/i,/(?:known for|recognized for|famous for)/i,/(?:industry|market)\s+leader/i,/(?:high|strong|solid)\s+(?:brand|reputation|presence)/i,/(?:unique|proprietary)\s+(?:technology|process|formula|recipe)/i]
+    },
+    weaknesses:{
+      keywords:['weak','lack','limited','poor','behind','expensive','inefficient','dependent','shortage','declining','narrow','vulnerability','gap','costly','slow','challenge','struggle','difficult','bottleneck','constratin','obstacle','underperform','outdated','aging','fragile','concentrated','reliance','over-reliant','thin margin'],
+      contextPatterns:[/(?:key|main|primary)\s+(?:weakness|challenge|limitation)/i,/(?:lacks?|lacking)\s+/i,/(?:struggles?|struggling)\s+(?:to|with)/i,/(?:high|rising|increasing)\s+(?:cost|expense|debt)/i,/(?:limited|narrow|small)\s+(?:market|reach|scope|range)/i,/(?:depends?|dependent|reliant)\s+(?:on|upon)/i]
+    },
+    opportunities:{
+      keywords:['opportunity','emerging','expand','growing market','trend','untapped','demand','partnership','acquisition','new market','digital','innovation','regulation change','global','potential','growth area','white space','underserved','rising demand','favorable','tailwind','deregulat','liberaliz','shift toward','increasing interest','sustainability','e-commerce','online','international expansion'],
+      contextPatterns:[/(?:opportunity|potential)\s+(?:to|for|in)/i,/(?:growing|emerging|expanding)\s+(?:market|demand|interest|trend)/i,/(?:could|can|might|may)\s+(?:expand|enter|grow|leverage|capitalize)/i,/(?:new|untapped|underserved)\s+(?:market|segment|region|demographic)/i,/(?:increasing|rising)\s+(?:demand|interest|awareness|adoption)/i,/(?:favorable|positive)\s+(?:trend|regulation|environment|outlook)/i]
+    },
+    threats:{
+      keywords:['threat','competition','competitive pressure','regulatory','risk','decline','substitute','disruption','recession','tariff','lawsuit','volatile','uncertainty','pressure','new entrant','price war','counterfeit','imitation','saturat','commoditiz','headwind','geopolitical','trade war','inflation','supply chain disruption','cybersecurity','climate','environmental regulation'],
+      contextPatterns:[/(?:key|main|major|significant)\s+(?:threat|risk|challenge)/i,/(?:intense|increasing|growing)\s+(?:competition|rivalry|pressure)/i,/(?:new|potential)\s+(?:competitor|entrant|rival)/i,/(?:regulatory|legal|compliance)\s+(?:risk|challenge|requirement|change)/i,/(?:threat|risk)\s+(?:of|from)/i,/(?:declining|decreasing|shrinking)\s+(?:market|demand|share)/i]
+    }
+  };
+
+  const results={strengths:[],weaknesses:[],opportunities:[],threats:[]};
 
   sentences.forEach(sent=>{
     const sl=sent.toLowerCase();
-    if(strengthKeywords.some(k=>sl.includes(k))&&strengths.length<5) strengths.push('- '+sent.substring(0,120));
-    if(weaknessKeywords.some(k=>sl.includes(k))&&weaknesses.length<5) weaknesses.push('- '+sent.substring(0,120));
-    if(opportunityKeywords.some(k=>sl.includes(k))&&opportunities.length<5) opportunities.push('- '+sent.substring(0,120));
-    if(threatKeywords.some(k=>sl.includes(k))&&threats.length<5) threats.push('- '+sent.substring(0,120));
+    for(const[category,rules] of Object.entries(swotRules)){
+      if(results[category].length>=8) continue;
+      const keywordMatch=rules.keywords.some(k=>sl.includes(k));
+      const patternMatch=rules.contextPatterns.some(p=>p.test(sent));
+      // Require keyword match, boost with pattern match
+      if(keywordMatch||patternMatch){
+        // Score: pattern matches are stronger signals
+        const score=(keywordMatch?1:0)+(patternMatch?2:0);
+        // Avoid duplicates and very short sentences
+        const isDuplicate=results[category].some(existing=>{
+          const overlap=existing.text.split(' ').filter(w=>sent.split(' ').includes(w)).length;
+          return overlap>sent.split(' ').length*0.5;
+        });
+        if(!isDuplicate){
+          results[category].push({text:sent.substring(0,200),score});
+        }
+      }
+    }
   });
 
-  document.getElementById('swot-s').value=strengths.join('\n')||'No strength indicators detected. Fill in manually.';
-  document.getElementById('swot-w').value=weaknesses.join('\n')||'No weakness indicators detected. Fill in manually.';
-  document.getElementById('swot-o').value=opportunities.join('\n')||'No opportunity indicators detected. Fill in manually.';
-  document.getElementById('swot-t').value=threats.join('\n')||'No threat indicators detected. Fill in manually.';
+  // Sort by score descending, take top entries
+  for(const cat of Object.keys(results)){
+    results[cat].sort((a,b)=>b.score-a.score);
+    results[cat]=results[cat].slice(0,6);
+  }
 
-  // Marketing 4P's extraction
-  const productKeywords=['product','feature','design','quality','packaging','service','specification','offering'];
-  const priceKeywords=['price','cost','pricing','margin','discount','value','premium','afford'];
-  const placeKeywords=['distribution','channel','retail','online','store','logistics','supply','location','market'];
-  const promoKeywords=['advertis','promotion','marketing','campaign','brand','social media','PR','public relation','sponsor'];
+  document.getElementById('swot-s').value=results.strengths.map(r=>'- '+r.text).join('\n')||'No strength indicators detected from this document. Fill in manually based on your reading.';
+  document.getElementById('swot-w').value=results.weaknesses.map(r=>'- '+r.text).join('\n')||'No weakness indicators detected from this document. Fill in manually based on your reading.';
+  document.getElementById('swot-o').value=results.opportunities.map(r=>'- '+r.text).join('\n')||'No opportunity indicators detected from this document. Fill in manually based on your reading.';
+  document.getElementById('swot-t').value=results.threats.map(r=>'- '+r.text).join('\n')||'No threat indicators detected from this document. Fill in manually based on your reading.';
 
-  const productSents=[],priceSents=[],placeSents=[],promoSents=[];
-  sentences.forEach(sent=>{
-    const sl=sent.toLowerCase();
-    if(productKeywords.some(k=>sl.includes(k))&&productSents.length<3)productSents.push('- '+sent.substring(0,120));
-    if(priceKeywords.some(k=>sl.includes(k))&&priceSents.length<3)priceSents.push('- '+sent.substring(0,120));
-    if(placeKeywords.some(k=>sl.includes(k))&&placeSents.length<3)placeSents.push('- '+sent.substring(0,120));
-    if(promoKeywords.some(k=>sl.includes(k))&&promoSents.length<3)promoSents.push('- '+sent.substring(0,120));
-  });
+  // ── PORTER'S FIVE FORCES ──
+  const porterRules={
+    'pf-new':{keywords:['barrier','entry','new entrant','capital requirement','economies of scale','startup','incumbent','switching cost','brand loyalty','regulation','license','patent protection'],rating:function(hits){return hits>3?'High':hits>1?'Medium':'Low'}},
+    'pf-sup':{keywords:['supplier','raw material','input','vendor','sourcing','supply chain','ingredient','component','procurement','upstream','commodity'],rating:function(hits){return hits>3?'High':hits>1?'Medium':'Low'}},
+    'pf-riv':{keywords:['competitor','competition','rival','market share','industry','player','competitive','price war','differentiation','consolidat'],rating:function(hits){return hits>3?'High':hits>1?'Medium':'Low'}},
+    'pf-buy':{keywords:['buyer','customer','consumer','client','purchasing','demand','price sensitive','bargaining','retail','wholesale','end user'],rating:function(hits){return hits>3?'High':hits>1?'Medium':'Low'}},
+    'pf-sub':{keywords:['substitute','alternative','replacement','competing product','generic','similar','workaround','competing solution'],rating:function(hits){return hits>3?'High':hits>1?'Medium':'Low'}}
+  };
 
-  document.getElementById('mix-product').value=productSents.join('\n');
-  document.getElementById('mix-price').value=priceSents.join('\n');
-  document.getElementById('mix-place').value=placeSents.join('\n');
-  document.getElementById('mix-promo').value=promoSents.join('\n');
+  for(const[forceId,rules] of Object.entries(porterRules)){
+    const relevant=[];
+    let hitCount=0;
+    sentences.forEach(sent=>{
+      const sl=sent.toLowerCase();
+      const matches=rules.keywords.filter(k=>sl.includes(k));
+      if(matches.length>0){
+        hitCount+=matches.length;
+        if(relevant.length<4) relevant.push('- '+sent.substring(0,180));
+      }
+    });
+    document.getElementById(forceId).value=rules.rating(hitCount);
+    document.getElementById(forceId+'-t').value=relevant.join('\n')||'';
+  }
 
-  document.getElementById('upload-status').innerHTML='<b>Done.</b> Extracted '+sentences.length+' sentences from "'+nameMatch+'". Review and refine the auto-populated fields below.';
+  // ── MARKETING 4P's ──
+  const mixRules={
+    'mix-product':{keywords:['product','feature','design','quality','packaging','service','specification','offering','formulation','ingredient','variant','SKU','portfolio','line extension','brand','model','version','innovation','R&D','development','manufacture','production']},
+    'mix-price':{keywords:['price','cost','pricing','margin','discount','value','premium','afford','revenue','dollar','euro','profit margin','markup','wholesale price','retail price','MSRP','cost structure','price point','free','subscription','fee']},
+    'mix-place':{keywords:['distribution','channel','retail','online','store','logistics','supply','location','market','geography','region','country','shelf','warehouse','outlet','e-commerce','direct-to-consumer','franchise','dealership','export','import','territory']},
+    'mix-promo':{keywords:['advertis','promotion','marketing','campaign','brand','social media','PR','public relation','sponsor','endors','commercial','billboard','digital marketing','content marketing','influencer','SEO','awareness','launch','event','trade show','sample','coupon']}
+  };
+
+  for(const[fieldId,rules] of Object.entries(mixRules)){
+    const relevant=[];
+    sentences.forEach(sent=>{
+      const sl=sent.toLowerCase();
+      if(rules.keywords.some(k=>sl.includes(k))&&relevant.length<5){
+        const isDup=relevant.some(ex=>ex.split(' ').filter(w=>sent.split(' ').includes(w)).length>5);
+        if(!isDup) relevant.push('- '+sent.substring(0,180));
+      }
+    });
+    document.getElementById(fieldId).value=relevant.join('\n')||'';
+  }
+
+  const status=document.getElementById('upload-status');
+  const totalFindings=results.strengths.length+results.weaknesses.length+results.opportunities.length+results.threats.length;
+  status.innerHTML='<b>Analysis complete.</b> Extracted '+sentences.length+' sentences from "'+nameMatch+'" and identified '+totalFindings+' SWOT findings. All three frameworks (SWOT, Porter\'s Five Forces, Marketing 4Ps) have been populated. Review and refine the results below.';
 }
 
 // ═══ STARR ═══
-function generateSTARR(){const q=document.getElementById('starr-q').value||'[Interview Question]';const s=document.getElementById('starr-s').value;const t=document.getElementById('starr-t').value;const a=document.getElementById('starr-a').value;const r=document.getElementById('starr-r').value;const rf=document.getElementById('starr-rf').value;if(!s&&!t&&!a&&!r)return;let out='Question: '+q+'\n\n';if(s)out+=s.trim()+' ';if(t)out+=t.trim()+' ';if(a)out+='\n\n'+a.trim()+' ';if(r)out+='\n\n'+r.trim()+' ';if(rf)out+='\n\n'+rf.trim();document.getElementById('starr-output').textContent=out}
+function generateSTARR(){
+  const q=document.getElementById('starr-q').value||'[Interview Question]';
+  const s=document.getElementById('starr-s').value;
+  const t=document.getElementById('starr-t').value;
+  const a=document.getElementById('starr-a').value;
+  const r=document.getElementById('starr-r').value;
+  const rf=document.getElementById('starr-rf').value;
+  if(!s&&!t&&!a&&!r)return;
+  let out='Question: '+q+'\n\n';
+  if(s)out+=s.trim()+' ';if(t)out+=t.trim()+' ';
+  if(a)out+='\n\n'+a.trim()+' ';if(r)out+='\n\n'+r.trim()+' ';
+  if(rf)out+='\n\n'+rf.trim();
+
+  // AI Feedback Analysis
+  const feedback=analyzeSTARR(s,t,a,r,rf);
+  out+='\n\n---\nFEEDBACK ANALYSIS:\n'+feedback;
+  document.getElementById('starr-output').textContent=out;
+}
+
+function analyzeSTARR(s,t,a,r,rf){
+  const tips=[];
+  const allText=(s+' '+t+' '+a+' '+r+' '+rf).toLowerCase();
+  const wordCount=allText.split(/\s+/).length;
+
+  // Length checks
+  if(!s||s.split(/\s+/).length<10) tips.push('[Situation] Too short. Add more context: when, where, who was involved, and what the stakes were.');
+  else if(s.split(/\s+/).length>80) tips.push('[Situation] A bit long. Keep the setup concise so you can spend more time on Action and Result.');
+
+  if(!t||t.split(/\s+/).length<8) tips.push('[Task] Expand on your specific responsibility. What were YOU expected to deliver?');
+
+  if(!a||a.split(/\s+/).length<15) tips.push('[Action] This is the most important section. Add more detail about the specific steps YOU took.');
+  if(a&&(a.toLowerCase().includes('we ')||a.toLowerCase().includes('our team'))&&!a.toLowerCase().includes('i ')) tips.push('[Action] You used "we" but not "I". Interviewers want YOUR individual contributions. Reframe with "I" statements.');
+
+  if(!r||r.split(/\s+/).length<10) tips.push('[Result] Add more detail to your outcome.');
+  const hasNumbers=/\d+/.test(r||'');
+  const hasPercent=/%/.test(r||'');
+  const hasDollar=/\$/.test(r||'');
+  if(r&&!hasNumbers&&!hasPercent&&!hasDollar) tips.push('[Result] No quantifiable metrics found. Add numbers, percentages, or dollar amounts to strengthen impact (e.g., "reduced costs by 15%", "delivered 3 days early").');
+
+  if(!rf||rf.split(/\s+/).length<8) tips.push('[Reflection] Expand on what you learned and how it shapes your approach going forward.');
+
+  // Word choice analysis
+  const strongVerbs=['led','managed','created','built','designed','implemented','launched','negotiated','analyzed','resolved','improved','increased','reduced','delivered','organized','coordinated','developed','initiated','transformed','streamlined','optimized'];
+  const weakWords=['helped','tried','worked on','was part of','assisted','was involved'];
+  const usedStrong=strongVerbs.filter(v=>allText.includes(v));
+  const usedWeak=weakWords.filter(v=>allText.includes(v));
+
+  if(usedStrong.length>=3) tips.push('[Strength] Good use of strong action verbs: '+usedStrong.slice(0,4).join(', ')+'.');
+  if(usedStrong.length<2) tips.push('[Tip] Use stronger action verbs like "led", "implemented", "delivered", "transformed" instead of passive language.');
+  if(usedWeak.length>0) tips.push('[Tip] Replace weak phrases like "'+usedWeak[0]+'" with more assertive language that shows ownership.');
+
+  // Overall assessment
+  if(wordCount>200) tips.push('[Overall] Response is '+wordCount+' words. Aim for 150-250 words for a 2-3 minute spoken answer. You are in a good range.');
+  else if(wordCount>100) tips.push('[Overall] Response is '+wordCount+' words. Could use a bit more detail, especially in Action and Result.');
+  else tips.push('[Overall] Response is only '+wordCount+' words. Aim for at least 150 words for a complete answer.');
+
+  if(tips.length===0) tips.push('Looking strong overall. Practice delivering it in 2-3 minutes.');
+
+  return tips.join('\n');
+}
 function clearSTARR(){['starr-q','starr-s','starr-t','starr-a','starr-r','starr-rf'].forEach(id=>document.getElementById(id).value='');document.getElementById('starr-output').innerHTML='<span style="color:var(--g500);font-style:italic">Fill in the STARR steps and click Generate.</span>'}
 function copySTARR(){navigator.clipboard.writeText(document.getElementById('starr-output').textContent).then(()=>alert('Copied to clipboard.'))}
 
@@ -794,7 +956,37 @@ function updateTimerDisplay(){const m=Math.floor(timerSeconds/60);const s=timerS
 function toggleTimer(){if(timerRunning){clearInterval(timerInterval);timerRunning=false;document.getElementById('timer-start').textContent='Resume'}else{timerRunning=true;document.getElementById('timer-start').textContent='Pause';timerInterval=setInterval(()=>{if(timerSeconds>0){timerSeconds--;updateTimerDisplay()}else{clearInterval(timerInterval);timerRunning=false;document.getElementById('timer-start').textContent='Start';document.getElementById('timer-tip').textContent='Time is up. How did you do?';document.getElementById('timer-display').className='timer-display danger'}},1000)}}
 function resetTimer(){clearInterval(timerInterval);timerRunning=false;timerSeconds=120;updateTimerDisplay();document.getElementById('timer-start').textContent='Start';document.getElementById('timer-tip').textContent='Select a duration and practice your pitch out loud.'}
 updateTimerDisplay();
-function compilePitch(){const parts=['pitch-hook','pitch-problem','pitch-solution','pitch-traction','pitch-ask'];const text=parts.map(id=>document.getElementById(id).value).filter(Boolean).join('\n\n');if(!text)return;const out=document.getElementById('pitch-output');out.style.display='block';out.textContent=text}
+function compilePitch(){
+  const fields={hook:'pitch-hook',problem:'pitch-problem',solution:'pitch-solution',traction:'pitch-traction',ask:'pitch-ask'};
+  const vals={};for(const[k,id] of Object.entries(fields))vals[k]=document.getElementById(id).value;
+  const text=Object.values(vals).filter(Boolean).join('\n\n');
+  if(!text)return;
+  const out=document.getElementById('pitch-output');
+  out.style.display='block';
+
+  // Pitch feedback analysis
+  const tips=[];
+  const wordCount=text.split(/\s+/).length;
+
+  if(!vals.hook) tips.push('[Hook] Missing. Start with a surprising stat, question, or bold statement to grab attention.');
+  else if(vals.hook.split(/\s+/).length>30) tips.push('[Hook] Too long. Keep your hook to 1-2 punchy sentences max.');
+
+  if(!vals.problem) tips.push('[Problem] Missing. Clearly articulate the pain point you are solving.');
+  if(!vals.solution) tips.push('[Solution] Missing. This is the core of your pitch.');
+  if(vals.solution&&!(/unique|different|unlike|first|only|better|innovative/i.test(vals.solution))) tips.push('[Solution] Consider emphasizing what makes your approach UNIQUE compared to alternatives.');
+
+  if(!vals.traction) tips.push('[Traction] Missing. Even early-stage ventures can show traction: user signups, LOIs, pilot results, awards.');
+  if(vals.traction&&!/\d/.test(vals.traction)) tips.push('[Traction] Add specific numbers to build credibility (users, revenue, growth rate, etc.).');
+
+  if(!vals.ask) tips.push('[Ask] Missing. Always end with a clear, specific ask.');
+
+  if(wordCount>150) tips.push('[Length] '+wordCount+' words. This might run over 60 seconds. Tighten for a true elevator pitch.');
+  else if(wordCount<40) tips.push('[Length] Only '+wordCount+' words. Flesh out your pitch more, especially Problem and Solution.');
+  else tips.push('[Length] '+wordCount+' words. Good length for a 60-90 second pitch.');
+
+  const feedback=tips.length>0?'\n\n---\nPITCH FEEDBACK:\n'+tips.join('\n'):'';
+  out.textContent=text+feedback;
+}
 document.querySelectorAll('#t-pitch .btn-sm').forEach(btn=>{btn.addEventListener('click',()=>{document.querySelectorAll('#t-pitch .btn-sm').forEach(b=>{b.classList.remove('btn-g');b.classList.add('btn-s')});btn.classList.remove('btn-s');btn.classList.add('btn-g')})});
 
 // ═══ CAREER EXPLORER ═══
